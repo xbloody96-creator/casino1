@@ -307,6 +307,34 @@ Route::post('/api/user/update-avatar', function(Request $request) {
     return response()->json(['success' => false, 'message' => 'Файл не загружен']);
 })->middleware('auth');
 
+Route::get('/api/user/check-auth', function() {
+    return response()->json([
+        'authenticated' => Auth::check()
+    ]);
+});
+
+// Переводы
+Route::get('/api/transfers/history', [App\Http\Controllers\TransferController::class, 'getHistory']);
+Route::get('/api/transfers/user/{id}', [App\Http\Controllers\TransferController::class, 'getUserInfo']);
+Route::post('/api/transfers/send', [App\Http\Controllers\TransferController::class, 'transfer']);
+
+// Google Auth
+Route::get('/auth/google', [App\Http\Controllers\Auth\LoginController::class, 'redirectToGoogle']);
+Route::get('/auth/google/callback', [App\Http\Controllers\Auth\LoginController::class, 'handleGoogleCallback']);
+
+// Обычная авторизация
+Route::get('/login', [App\Http\Controllers\Auth\LoginController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [App\Http\Controllers\Auth\LoginController::class, 'login']);
+Route::get('/register', [App\Http\Controllers\Auth\LoginController::class, 'showRegisterForm']);
+Route::post('/register', [App\Http\Controllers\Auth\LoginController::class, 'register']);
+Route::post('/logout', [App\Http\Controllers\Auth\LoginController::class, 'logout'])->name('logout');
+
+
+// FreeKassa страницы
+Route::get('/payment/success', [App\Http\Controllers\PaymentController::class, 'success']);
+Route::get('/payment/fail', [App\Http\Controllers\PaymentController::class, 'fail']);
+Route::post('/payment/callback', [App\Http\Controllers\PaymentController::class, 'callback']);
+
 // API для получения онлайн с ботами
 Route::get('/api/online-total', function() {
     $online = App\User::getOnlineCount();

@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
 use App\User;
-
 use DB;
 use Auth;
 
@@ -27,20 +26,24 @@ class VkController extends Controller {
 
     public function callback($provider)
     {
-		try {
-			$user = json_decode(json_encode(Socialite::driver($provider)->stateless()->user()));
-		} catch (\Exception $e) {
-			return redirect('/')->withError('Попробуйте еще раз');
-		}
+        try {
+            $user = json_decode(json_encode(Socialite::driver($provider)->stateless()->user()));
+        } catch (\Exception $e) {
+            return redirect('/')->withError('Попробуйте еще раз');
+        }
 
         if(isset($user->returnUrl)) return redirect('/');
         return $this->createOrUpdateUser($user->user, $provider);
     }
 
-    public function createOrUpdateUser($user, $provider) 
+    public function createOrUpdateUser($user, $provider)
     {
         $candidate = User::where('vk_id', $user->id)->first();
-        $username = $user->first_name . ' ' . $user->last_name;
+        
+        $username = $user->first_name ?? 'Пользователь';
+        if (isset($user->last_name)) {
+            $username .= ' ' . $user->last_name;
+        }
 
         if(!$candidate) {
             @$ref = User::where('unique_id', Session::get('ref'))->first();
@@ -53,10 +56,10 @@ class VkController extends Controller {
             $user = User::create([
                 'unique_id' => \Str::random(8),
                 'username' => $username,
-                'avatar' => $user->photo_200,
+                'avatar' => $user->photo_200 ?? null,
                 'vk_id' => $user->id,
-                'created_ip' => $this->getIp(),
-                'used_ip' => $this->getIp(),
+                'created_ip' => request()->ip(), // Используем request()->ip() напрямую
+                'used_ip' => request()->ip(),
                 'referral_use' => $ref_use
             ]);
 
@@ -65,7 +68,7 @@ class VkController extends Controller {
         }
 
         $candidate->update([
-            'used_ip' => $this->getIp()
+            'used_ip' => request()->ip()
         ]);
 
         Auth::login($candidate, true);

@@ -750,4 +750,26 @@ class PaymentController extends Controller
             'balance' => $this->user->balance
         ];
     }
+// Страница успешной оплаты
+public function success()
+{
+    return view('payment.success');
+}
+
+// Страница неуспешной оплаты
+public function fail()
+{
+    return view('payment.fail');
+}
+
+// Callback для FreeKassa
+public function callback(Request $request)
+{
+    // Логируем запрос
+    \Log::info('FreeKassa callback:', $request->all());
+    
+    // Здесь будет обработка платежа
+    // Пока просто возвращаем YES для теста
+    return response('YES');
+}
 }

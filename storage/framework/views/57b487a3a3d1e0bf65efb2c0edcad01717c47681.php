@@ -15,7 +15,7 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <script src="https://cdn.jsdelivr.net/fingerprintjs2/1/fingerprint2.min.js"></script>
         <style>
-            /* Стили для профиля */
+            /* Стили для профиля - АДАПТИВНЫЕ */
             .profile-modal {
                 position: fixed;
                 top: 0;
@@ -27,6 +27,8 @@
                 justify-content: center;
                 align-items: center;
                 z-index: 20000;
+                padding: 10px;
+                box-sizing: border-box;
             }
 
             .profile-modal.show {
@@ -36,39 +38,48 @@
             .profile-content {
                 background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
                 border-radius: 20px;
-                padding: 30px;
-                max-width: 500px;
-                width: 90%;
+                padding: clamp(15px, 4vw, 30px);
+                width: min(500px, 95%);
+                max-height: 90vh;
+                overflow-y: auto;
                 color: white;
                 position: relative;
                 box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                margin: auto;
             }
 
             .profile-close {
                 position: absolute;
-                top: 15px;
-                right: 15px;
-                font-size: 24px;
+                top: clamp(10px, 3vw, 15px);
+                right: clamp(10px, 3vw, 15px);
+                font-size: clamp(20px, 5vw, 24px);
                 cursor: pointer;
                 color: white;
                 opacity: 0.8;
                 transition: opacity 0.2s;
+                width: 30px;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: rgba(0,0,0,0.2);
+                border-radius: 50%;
             }
 
             .profile-close:hover {
                 opacity: 1;
+                background: rgba(0,0,0,0.3);
             }
 
             .profile-header {
                 text-align: center;
-                margin-bottom: 30px;
-                position: relative;
+                margin-bottom: clamp(15px, 4vw, 30px);
             }
 
             .profile-avatar-container {
                 position: relative;
-                width: 120px;
-                height: 120px;
+                width: clamp(100px, 25vw, 120px);
+                height: clamp(100px, 25vw, 120px);
                 margin: 0 auto 15px;
                 cursor: pointer;
             }
@@ -81,17 +92,11 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 48px;
+                font-size: clamp(30px, 8vw, 48px);
                 font-weight: bold;
                 color: white;
                 box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-                transition: all 0.3s;
                 object-fit: cover;
-            }
-
-            .profile-avatar:hover {
-                transform: scale(1.05);
-                filter: brightness(0.9);
             }
 
             .profile-avatar-edit {
@@ -99,14 +104,14 @@
                 bottom: 0;
                 right: 0;
                 background: #4caf50;
-                width: 35px;
-                height: 35px;
+                width: clamp(25px, 8vw, 35px);
+                height: clamp(25px, 8vw, 35px);
                 border-radius: 50%;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                border: 3px solid white;
-                font-size: 18px;
+                border: 2px solid white;
+                font-size: clamp(12px, 4vw, 18px);
                 cursor: pointer;
                 transition: all 0.2s;
             }
@@ -120,20 +125,22 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                gap: 10px;
+                gap: clamp(5px, 2vw, 10px);
                 margin-bottom: 5px;
+                flex-wrap: wrap;
             }
 
             .profile-username {
-                font-size: 24px;
+                font-size: clamp(18px, 5vw, 24px);
                 font-weight: bold;
+                word-break: break-word;
             }
 
             .edit-username-btn {
                 background: none;
                 border: none;
                 color: #ffd700;
-                font-size: 18px;
+                font-size: clamp(14px, 4vw, 18px);
                 cursor: pointer;
                 padding: 5px;
                 border-radius: 5px;
@@ -156,13 +163,14 @@
 
             .username-input {
                 width: 100%;
-                padding: 10px;
+                padding: clamp(8px, 2vw, 10px);
                 border: 2px solid #ffd700;
                 border-radius: 10px;
                 background: rgba(255,255,255,0.1);
                 color: white;
-                font-size: 16px;
+                font-size: clamp(14px, 4vw, 16px);
                 margin-bottom: 10px;
+                box-sizing: border-box;
             }
 
             .username-input:focus {
@@ -177,12 +185,13 @@
 
             .username-save-btn, .username-cancel-btn {
                 flex: 1;
-                padding: 8px;
+                padding: clamp(6px, 2vw, 8px);
                 border: none;
                 border-radius: 5px;
                 cursor: pointer;
                 font-weight: bold;
                 transition: all 0.2s;
+                font-size: clamp(12px, 3vw, 14px);
             }
 
             .username-save-btn {
@@ -204,34 +213,34 @@
             }
 
             .profile-joined {
-                font-size: 14px;
+                font-size: clamp(12px, 3vw, 14px);
                 opacity: 0.8;
             }
 
             .profile-stats {
                 display: grid;
                 grid-template-columns: repeat(2, 1fr);
-                gap: 15px;
-                margin-bottom: 30px;
+                gap: clamp(8px, 2vw, 15px);
+                margin-bottom: clamp(15px, 4vw, 30px);
             }
 
             .stat-card {
                 background: rgba(255,255,255,0.1);
-                border-radius: 15px;
-                padding: 15px;
+                border-radius: clamp(10px, 3vw, 15px);
+                padding: clamp(10px, 3vw, 15px);
                 text-align: center;
                 backdrop-filter: blur(10px);
             }
 
             .stat-value {
-                font-size: 24px;
+                font-size: clamp(16px, 5vw, 24px);
                 font-weight: bold;
                 margin-bottom: 5px;
                 color: #ffd700;
             }
 
             .stat-label {
-                font-size: 12px;
+                font-size: clamp(10px, 2.5vw, 12px);
                 opacity: 0.8;
                 text-transform: uppercase;
                 letter-spacing: 1px;
@@ -239,15 +248,15 @@
 
             .best-games {
                 background: rgba(0,0,0,0.2);
-                border-radius: 15px;
-                padding: 20px;
-                margin-bottom: 30px;
+                border-radius: clamp(10px, 3vw, 15px);
+                padding: clamp(12px, 3vw, 20px);
+                margin-bottom: clamp(15px, 4vw, 30px);
             }
 
             .best-games-title {
-                font-size: 18px;
+                font-size: clamp(14px, 4vw, 18px);
                 font-weight: bold;
-                margin-bottom: 15px;
+                margin-bottom: clamp(8px, 2vw, 15px);
                 color: #ffd700;
             }
 
@@ -255,8 +264,9 @@
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
-                padding: 10px 0;
+                padding: clamp(6px, 2vw, 10px) 0;
                 border-bottom: 1px solid rgba(255,255,255,0.1);
+                font-size: clamp(12px, 3vw, 14px);
             }
 
             .best-game-item:last-child {
@@ -275,14 +285,15 @@
             .profile-actions {
                 display: flex;
                 gap: 10px;
+                margin-top: auto;
             }
 
             .profile-button {
                 flex: 1;
-                padding: 12px;
+                padding: clamp(8px, 2.5vw, 12px);
                 border: none;
-                border-radius: 10px;
-                font-size: 14px;
+                border-radius: clamp(8px, 2vw, 10px);
+                font-size: clamp(12px, 3vw, 14px);
                 font-weight: bold;
                 cursor: pointer;
                 transition: all 0.2s;
@@ -431,13 +442,13 @@
                 height: 24px;
                 border-radius: 50%;
                 margin-right: 8px;
-                background: #4caf50;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 font-size: 12px;
                 font-weight: bold;
                 color: white;
+                object-fit: cover;
             }
 
             .message-username {
@@ -513,7 +524,7 @@
                 background: #45a049;
             }
 
-            /* Стили для кнопки профиля */
+            /* Кнопка профиля */
             .profile-link {
                 cursor: pointer !important;
                 display: flex;
@@ -526,6 +537,46 @@
 
             .profile-link:hover {
                 background: rgba(255,255,255,0.1);
+            }
+
+            /* Медиа-запросы для мобильных */
+            @media (max-width: 768px) {
+                .chat-wrapper {
+                    right: 10px;
+                    bottom: 10px;
+                }
+                
+                .chat-icon {
+                    width: 50px;
+                    height: 50px;
+                }
+                
+                .chat-icon-bubble {
+                    font-size: 20px;
+                }
+                
+                .chat-icon-text {
+                    font-size: 8px;
+                }
+                
+                .chat-container {
+                    width: 280px;
+                    height: 350px;
+                }
+            }
+
+            /* Стили для баннера FreeKassa */
+            .footer-banner {
+                text-align: center;
+                padding: 20px;
+                background: rgba(0,0,0,0.05);
+                margin-top: 30px;
+            }
+            
+            .footer-banner img {
+                max-width: 100%;
+                height: auto;
+                border-radius: 5px;
             }
         </style>
     </head>
@@ -544,7 +595,7 @@
                         <img class="profile-avatar" id="profileAvatar" src="" alt="Avatar">
                         <div class="profile-avatar-edit">✎</div>
                     </div>
-                    <input type="file" id="avatarUpload" accept="image/" style="display: none" onchange="uploadAvatar(this)">
+                    <input type="file" id="avatarUpload" accept="image/jpeg,image/png,image/gif,image/webp" style="display: none" onchange="uploadAvatar(this)">
                     
                     <div class="profile-username-container">
                         <span class="profile-username" id="profileUsername">Загрузка...</span>
@@ -630,279 +681,275 @@
             </div>
         </div>
 
+        <!-- БАННЕР FREEKASSA В САМОМ НИЗУ -->
+        <div class="footer-banner">
+            <a href="https://freekassa.net/" target="_blank" rel="noopener noreferrer">
+                <img src="https://cdn.freekassa.net/banners/big-dark-1.png" title="Прием платежей на сайте">
+            </a>
+        </div>
+
         <script>
-               document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ Скрипт загружен');
 
-    // === ПРОФИЛЬ ===
-    window.openProfile = function(e) {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        document.getElementById('profileModal').classList.add('show');
-        loadProfileData();
-        return false;
-    };
-
-    window.closeProfile = function() {
-        document.getElementById('profileModal').classList.remove('show');
-        hideUsernameEdit();
-    };
-
-    window.logout = function() {
-        window.location.href = '/user/logout';
-    };
-
-    window.showUsernameEdit = function() {
-        document.getElementById('usernameEditForm').classList.add('show');
-        document.getElementById('newUsername').value = document.getElementById('profileUsername').textContent;
-    };
-
-    window.hideUsernameEdit = function() {
-        document.getElementById('usernameEditForm').classList.remove('show');
-    };
-
-    window.saveUsername = function() {
-        const newUsername = document.getElementById('newUsername').value.trim();
-        if (!newUsername) return;
-
-        fetch('/api/user/update-username', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-            },
-            body: JSON.stringify({ username: newUsername })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                document.getElementById('profileUsername').textContent = newUsername;
-                hideUsernameEdit();
-                document.querySelectorAll('.users-login').forEach(el => {
-                    el.textContent = newUsername;
-                });
-            } else {
-                alert('Ошибка: ' + data.message);
-            }
-        })
-        .catch(error => console.error('Ошибка:', error));
-    };
-
-    window.uploadAvatar = function(input) {
-        if (input.files && input.files[0]) {
-            const formData = new FormData();
-            formData.append('avatar', input.files[0]);
-
-            fetch('/api/user/update-avatar', {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    document.getElementById('profileAvatar').src = data.avatar_url + '?t=' + Date.now();
-                } else {
-                    alert('Ошибка загрузки аватарки');
-                }
-            })
-            .catch(error => console.error('Ошибка:', error));
-        }
-    };
-
-    // ЭТА ФУНКЦИЯ ОДНА (я удалил дубликат)
-    function loadProfileData() {
-        fetch('/api/user/profile')
-            .then(response => response.json())
-            .then(data => {
-                if (data.avatar) {
-                    document.getElementById('profileAvatar').src = data.avatar;
-                } else {
-                    document.getElementById('profileAvatar').src = '';
-                    document.getElementById('profileAvatar').style.background = 'linear-gradient(135deg, #ffd700 0%, #ffa500 100%)';
-                    document.getElementById('profileAvatar').innerHTML = data.username.charAt(0).toUpperCase();
-                }
-                document.getElementById('profileUsername').textContent = data.username;
-                document.getElementById('profileJoined').textContent = `Участник с ${data.joined}`;
-                document.getElementById('profileBalance').textContent = formatNumber(data.balance);
-                document.getElementById('profileGames').textContent = data.totalGames;
-                document.getElementById('profileWins').textContent = data.totalWins;
-                document.getElementById('profileTotalWin').textContent = formatNumber(data.totalWin);
-                document.getElementById('bestDice').textContent = data.bestDice + 'x';
-                document.getElementById('bestMines').textContent = data.bestMines + 'x';
-                document.getElementById('bestWheel').textContent = data.bestWheel + 'x';
-                document.getElementById('bestBubbles').textContent = data.bestBubbles + 'x';
-            })
-            .catch(error => console.error('Ошибка загрузки профиля:', error));
-    }
-
-    function formatNumber(num) {
-        return new Intl.NumberFormat('ru-RU', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }).format(num);
-    }
-
-    // === ДОБАВЛЯЕМ КНОПКУ ПРОФИЛЯ В ДЕСКТОПНОЕ МЕНЮ ===
-    setTimeout(() => {
-        const headerMenu = document.querySelector('.header-menu');
-
-        if (headerMenu) {
-            document.querySelectorAll('.item').forEach(el => {
-                if (el.textContent.includes('Выход')) {
-                    el.style.display = 'none';
-                }
-            });
-
-            const profileItem = document.createElement('div');
-            profileItem.className = 'item profile-link';
-            profileItem.textContent = 'Профиль';
-            profileItem.onclick = function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                openProfile();
-                return false;
-            };
-
-            headerMenu.appendChild(profileItem);
-            console.log('✅ Кнопка "Профиль" добавлена в десктопное меню');
-        }
-    }, 1000);
-
-    // === ДОБАВЛЯЕМ КНОПКУ ПРОФИЛЯ В МОБИЛЬНОЕ МЕНЮ "ЕЩЕ" ===
-    setTimeout(() => {
-        const stillMenu = document.querySelector('.still');
-        const gamesMenu = document.querySelector('.games-menu');
-
-        if (stillMenu) {
-            const profileMobileItem = document.createElement('div');
-            profileMobileItem.className = 'games-item profile-link';
-            profileMobileItem.style.cssText = 'display: flex; align-items: center; padding: 10px; cursor: pointer;';
-            profileMobileItem.innerHTML = `
-                <div style="margin-right: 10px;">👤</div>
-                <div>Профиль</div>
-            `;
-            profileMobileItem.onclick = function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                openProfile();
-                return false;
-            };
-
-            stillMenu.appendChild(profileMobileItem);
-            console.log('✅ Кнопка "Профиль" добавлена в мобильное меню (still)');
-        }
-
-        if (gamesMenu && !stillMenu) {
-            const profileMobileItem = document.createElement('div');
-            profileMobileItem.className = 'games-item profile-link';
-            profileMobileItem.style.cssText = 'display: flex; align-items: center; padding: 10px; cursor: pointer;';
-            profileMobileItem.innerHTML = `
-                <div style="margin-right: 10px;">👤</div>
-                <div>Профиль</div>
-            `;
-            profileMobileItem.onclick = function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                openProfile();
-                return false;
-            };
-
-            gamesMenu.appendChild(profileMobileItem);
-            console.log('✅ Кнопка "Профиль" добавлена в мобильное меню (games-menu)');
-        }
-    }, 1500);
-
-    // === ПЕРЕХВАТЫВАЕМ КЛИК ПО "ВЫХОД" ВЕЗДЕ ===
-    setTimeout(() => {
-        document.querySelectorAll('.item, .games-item, a, span, div').forEach(el => {
-            if (el.textContent && el.textContent.includes('Выход')) {
-                el.style.display = 'none';
-
-                if (el.tagName === 'A') {
-                    el.href = 'javascript:void(0)';
-                }
-
-                el.onclick = function(e) {
+            // === ПРОФИЛЬ ===
+            window.openProfile = function(e) {
+                if (e) {
                     e.preventDefault();
                     e.stopPropagation();
-                    openProfile();
-                    return false;
-                };
+                }
+                document.getElementById('profileModal').classList.add('show');
+                loadProfileData();
+                return false;
+            };
+
+            window.closeProfile = function() {
+                document.getElementById('profileModal').classList.remove('show');
+                hideUsernameEdit();
+            };
+
+            window.logout = function() {
+                window.location.href = '/user/logout';
+            };
+
+            window.showUsernameEdit = function() {
+                document.getElementById('usernameEditForm').classList.add('show');
+                document.getElementById('newUsername').value = document.getElementById('profileUsername').textContent;
+            };
+
+            window.hideUsernameEdit = function() {
+                document.getElementById('usernameEditForm').classList.remove('show');
+            };
+
+            window.saveUsername = function() {
+                const newUsername = document.getElementById('newUsername').value.trim();
+                if (!newUsername) return;
+
+                fetch('/api/user/update-username', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify({ username: newUsername })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('profileUsername').textContent = newUsername;
+                        hideUsernameEdit();
+                        document.querySelectorAll('.users-login').forEach(el => {
+                            el.textContent = newUsername;
+                        });
+                    } else {
+                        alert('Ошибка: ' + data.message);
+                    }
+                })
+                .catch(error => console.error('Ошибка:', error));
+            };
+
+            window.uploadAvatar = function(input) {
+                if (input.files && input.files[0]) {
+                    const formData = new FormData();
+                    formData.append('avatar', input.files[0]);
+
+                    fetch('/api/user/update-avatar', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById('profileAvatar').src = data.avatar_url + '?t=' + Date.now();
+                        } else {
+                            alert('Ошибка загрузки аватарки');
+                        }
+                    })
+                    .catch(error => console.error('Ошибка:', error));
+                }
+            };
+
+            function loadProfileData() {
+                fetch('/api/user/profile')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.avatar) {
+                            document.getElementById('profileAvatar').src = data.avatar;
+                        } else {
+                            document.getElementById('profileAvatar').src = '';
+                            document.getElementById('profileAvatar').style.background = 'linear-gradient(135deg, #ffd700 0%, #ffa500 100%)';
+                            document.getElementById('profileAvatar').innerHTML = data.username.charAt(0).toUpperCase();
+                        }
+                        document.getElementById('profileUsername').textContent = data.username;
+                        document.getElementById('profileJoined').textContent = `Участник с ${data.joined}`;
+                        document.getElementById('profileBalance').textContent = formatNumber(data.balance);
+                        document.getElementById('profileGames').textContent = data.totalGames;
+                        document.getElementById('profileWins').textContent = data.totalWins;
+                        document.getElementById('profileTotalWin').textContent = formatNumber(data.totalWin);
+                        document.getElementById('bestDice').textContent = data.bestDice + 'x';
+                        document.getElementById('bestMines').textContent = data.bestMines + 'x';
+                        document.getElementById('bestWheel').textContent = data.bestWheel + 'x';
+                        document.getElementById('bestBubbles').textContent = data.bestBubbles + 'x';
+                    })
+                    .catch(error => console.error('Ошибка загрузки профиля:', error));
+            }
+
+            function formatNumber(num) {
+                return new Intl.NumberFormat('ru-RU', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(num);
+            }
+
+            // === ДОБАВЛЯЕМ КНОПКУ ПРОФИЛЯ ===
+             // === ДОБАВЛЯЕМ КНОПКУ ПРОФИЛЯ ИЛИ ВХОДА ===
+setTimeout(() => {
+    const headerMenu = document.querySelector('.header-menu');
+
+    if (headerMenu) {
+        // Удаляем старые кнопки если есть
+        document.querySelectorAll('.item').forEach(el => {
+            if (el.textContent.includes('Выход')) {
+                el.style.display = 'none';
             }
         });
-    }, 1000);
 
-    // === ИСТОРИЯ ИГР ===
-    function fillTopTable() {
-        const tables = document.querySelectorAll('table');
-        if (tables.length === 0) return;
-
-        const topTable = tables[0];
-
-        fetch('/api/recent-games')
+        // Проверяем, авторизован ли пользователь
+        fetch('/api/user/check-auth')
             .then(response => response.json())
-            .then(games => {
-                let tbody = topTable.querySelector('tbody');
-                if (!tbody) {
-                    tbody = document.createElement('tbody');
-                    topTable.appendChild(tbody);
+            .then(data => {
+                if (data.authenticated) {
+                    // Если авторизован - показываем Профиль
+                    const profileItem = document.createElement('div');
+                    profileItem.className = 'item profile-link';
+                    profileItem.textContent = 'Профиль';
+                    profileItem.onclick = function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openProfile();
+                        return false;
+                    };
+                    headerMenu.appendChild(profileItem);
+                    console.log('✅ Кнопка "Профиль" добавлена');
+                } else {
+                    // Если не авторизован - показываем Вход и Регистрацию
+                    const loginItem = document.createElement('a');
+                    loginItem.href = '/login';
+                    loginItem.className = 'item';
+                    loginItem.textContent = 'Вход';
+                    loginItem.style.textDecoration = 'none';
+                    
+                    const registerItem = document.createElement('a');
+                    registerItem.href = '/register';
+                    registerItem.className = 'item';
+                    registerItem.textContent = 'Регистрация';
+                    registerItem.style.textDecoration = 'none';
+                    
+                    headerMenu.appendChild(loginItem);
+                    headerMenu.appendChild(registerItem);
+                    console.log('✅ Кнопки "Вход" и "Регистрация" добавлены');
                 }
-
-                tbody.innerHTML = '';
-
-                if (!games || games.length === 0) {
-                    const row = tbody.insertRow();
-                    const cell = row.insertCell();
-                    cell.colSpan = 5;
-                    cell.style.textAlign = 'center';
-                    cell.style.padding = '20px';
-                    cell.textContent = '📭 Нет игр';
-                    return;
-                }
-
-                games.slice(0, 10).forEach(game => {
-                    const row = tbody.insertRow();
-
-                    let resultText = 'Ничья';
-                    let resultColor = '#ffd700';
-
-                    if (game.result === 'win') {
-                        resultText = 'Выигрыш';
-                        resultColor = '#4caf50';
-                    } else if (game.result === 'lose') {
-                        resultText = 'Проигрыш';
-                        resultColor = '#f44336';
-                    }
-
-                    row.innerHTML = `
-                        <td style="padding: 8px;">${game.game_type}</td>
-                        <td style="padding: 8px;">${game.user?.username || 'Аноним'}</td>
-                        <td style="padding: 8px;">${Number(game.bet_amount).toFixed(2)} ₽</td>
-                        <td style="padding: 8px;">${game.win_amount > 0 ? (game.win_amount/game.bet_amount).toFixed(2) + 'x' : '0x'}</td>
-                        <td style="padding: 8px; color: ${resultColor}; font-weight: bold;">${resultText}</td>
-                    `;
-                });
             })
-            .catch(error => console.error('Ошибка истории:', error));
+            .catch(error => {
+                console.error('Ошибка проверки авторизации:', error);
+                // Если ошибка - показываем вход и регистрацию
+                const loginItem = document.createElement('a');
+                loginItem.href = '/login';
+                loginItem.className = 'item';
+                loginItem.textContent = 'Вход';
+                loginItem.style.textDecoration = 'none';
+                
+                const registerItem = document.createElement('a');
+                registerItem.href = '/register';
+                registerItem.className = 'item';
+                registerItem.textContent = 'Регистрация';
+                registerItem.style.textDecoration = 'none';
+                
+                headerMenu.appendChild(loginItem);
+                headerMenu.appendChild(registerItem);
+            });
+    }
+}, 1000);
+
+            // === ИСТОРИЯ ИГР ===
+            // === ИСТОРИЯ ИГР (только на главной) ===
+function fillTopTable() {
+    // Проверяем что мы на главной странице
+    const currentPath = window.location.pathname;
+    if (currentPath !== '/' && !currentPath.startsWith('/?')) {
+        console.log('⏳ Не главная страница - история не нужна');
+        return;
     }
 
+    const tables = document.querySelectorAll('table');
+    if (tables.length === 0) return;
+
+    const topTable = tables[0];
+
+    fetch('/api/recent-games')
+        .then(response => response.json())
+        .then(games => {
+            let tbody = topTable.querySelector('tbody');
+            if (!tbody) {
+                tbody = document.createElement('tbody');
+                topTable.appendChild(tbody);
+            }
+
+            tbody.innerHTML = '';
+
+            if (!games || games.length === 0) {
+                const row = tbody.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 5;
+                cell.style.textAlign = 'center';
+                cell.style.padding = '20px';
+                cell.textContent = '📭 Нет игр';
+                return;
+            }
+
+            games.slice(0, 10).forEach(game => {
+                const row = tbody.insertRow();
+
+                let resultText = 'Ничья';
+                let resultColor = '#ffd700';
+
+                if (game.result === 'win') {
+                    resultText = 'Выигрыш';
+                    resultColor = '#4caf50';
+                } else if (game.result === 'lose') {
+                    resultText = 'Проигрыш';
+                    resultColor = '#f44336';
+                }
+
+                row.innerHTML = `
+                    <td style="padding: 8px;">${game.game_type}</td>
+                    <td style="padding: 8px;">${game.user?.username || 'Аноним'}</td>
+                    <td style="padding: 8px;">${Number(game.bet_amount).toFixed(2)} ₽</td>
+                    <td style="padding: 8px;">${game.win_amount > 0 ? (game.win_amount/game.bet_amount).toFixed(2) + 'x' : '0x'}</td>
+                    <td style="padding: 8px; color: ${resultColor}; font-weight: bold;">${resultText}</td>
+                `;
+            });
+        })
+        .catch(error => console.error('Ошибка истории:', error));
+}
+
+
+               if (window.location.pathname === '/' || window.location.pathname.startsWith('/?')) {
     fillTopTable();
     setInterval(fillTopTable, 3000);
+}
 
-    setTimeout(() => {
-        const tables = document.querySelectorAll('table');
-        if (tables.length > 1) {
-            tables[1].remove();
-            console.log('✅ Нижняя таблица удалена');
-        }
-    }, 1000);
-});
-
-
+            setTimeout(() => {
+                const tables = document.querySelectorAll('table');
+                if (tables.length > 1) {
+                    tables[1].remove();
+                    console.log('✅ Нижняя таблица удалена');
+                }
+            }, 1000);
+        });
         </script>
 
         <!-- СКРИПТ ДЛЯ ОНЛАЙН СЧЁТЧИКА -->
@@ -914,7 +961,6 @@
                     document.querySelectorAll('.online-spawn span.ml-1').forEach(el => {
                         el.textContent = data.total;
                     });
-                    console.log('✅ Онлайн обновлён:', data.total);
                 })
                 .catch(error => console.error('Ошибка онлайна:', error));
         }
@@ -969,63 +1015,58 @@
                 .catch(error => console.error('Ошибка загрузки чата:', error));
         }
 
-        function checkNewMessages() {
-            fetch('/api/chat/messages')
-                .then(response => response.json())
-                .then(messages => {
-                    const container = document.getElementById('chat-messages');
+         function checkNewMessages() {
+    fetch('/api/chat/messages')
+        .then(response => response.json())
+        .then(messages => {
+            messages.forEach(msg => {
+                if (!messageIds.has(msg.id)) {
+                    addMessageToChat(msg);
+                    messageIds.add(msg.id);
                     
-                    messages.forEach(msg => {
-                        if (!messageIds.has(msg.id)) {
-                            addMessageToChat(msg);
-                            messageIds.add(msg.id);
-                            
-                            if (msg.id > lastMessageId) {
-                                lastMessageId = msg.id;
-                            }
-                            
-                            if (!chatOpen) {
-                                unreadCount++;
-                                document.getElementById('chatNotification').textContent = unreadCount;
-                            }
-                        }
-                    });
-                    
-                    if (chatOpen) {
-                        container.scrollTop = container.scrollHeight;
+                    if (msg.id > lastMessageId) {
+                        lastMessageId = msg.id;
                     }
-                })
-                .catch(error => console.error('Ошибка проверки новых сообщений:', error));
+                    
+                    if (!chatOpen) {
+                        unreadCount++;
+                        document.getElementById('chatNotification').textContent = unreadCount;
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Ошибка проверки новых сообщений:', error));
+}
+
+        function addMessageToChat(msg) {
+            const container = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            
+            const date = new Date(msg.created_at);
+            const time = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            
+            let avatarHtml = '';
+            if (msg.user?.avatar && msg.user.avatar !== 'null' && msg.user.avatar !== '') {
+                avatarHtml = `<img src="${msg.user.avatar}" class="message-avatar" style="object-fit: cover;">`;
+            } else {
+                const letter = msg.user?.username?.charAt(0).toUpperCase() || '?';
+                const color = getAvatarColor(msg.user?.username || '');
+                avatarHtml = `<div class="message-avatar" style="background: ${color};">${letter}</div>`;
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    ${avatarHtml}
+                    <span class="message-username">${msg.user?.username || 'Аноним'}</span>
+                    <span class="message-time">${time}</span>
+                </div>
+                <div class="message-text">${escapeHtml(msg.message)}</div>
+            `;
+            
+            container.appendChild(messageDiv);
         }
 
-function addMessageToChat(msg) {
-    const container = document.getElementById('chat-messages');
-    const messageDiv = document.createElement('div');
-    messageDiv.className = 'message';
-    
-    const date = new Date(msg.created_at);
-    const time = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    
-    // Аватарка
-    let avatarHtml = '';
-    if (msg.user?.avatar && msg.user.avatar !== 'null' && msg.user.avatar !== '') {
-        avatarHtml = `<img src="${msg.user.avatar}" class="message-avatar" style="object-fit: cover; width: 24px; height: 24px; border-radius: 50%; margin-right: 8px;">`;
-    } else {
-        const letter = msg.user?.username?.charAt(0).toUpperCase() || '?';
-        avatarHtml = `<div class="message-avatar" style="background: ${getAvatarColor(msg.user?.username || '')}; width: 24px; height: 24px; border-radius: 50%; margin-right: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: white;">${letter}</div>`;
-    }
-    
-    messageDiv.innerHTML = `
-        <div class="message-header" style="display: flex; align-items: center; margin-bottom: 2px;">
-            ${avatarHtml}
-            <span class="message-username" style="font-size: 13px; font-weight: bold; color: #ffd700;">${msg.user?.username || 'Аноним'}</span>
-            <span class="message-time" style="font-size: 10px; color: rgba(255,255,255,0.6); margin-left: auto;">${time}</span>
-        </div>
-        <div class="message-text" style="font-size: 13px; padding: 6px 10px; background: rgba(255,255,255,0.1); border-radius: 10px; word-break: break-word; margin-left: 32px;">${escapeHtml(msg.message)}</div>
-    `;
-    
-    container.appendChild(messageDiv);
-}
         function getAvatarColor(str) {
             let hash = 0;
             for (let i = 0; i < str.length; i++) {
@@ -1042,58 +1083,101 @@ function addMessageToChat(msg) {
         }
 
         function sendMessage() {
-            const input = document.getElementById('chat-input');
-            const message = input.value.trim();
+    const input = document.getElementById('chat-input');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    fetch('/api/chat/send', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+        },
+        body: JSON.stringify({ message })
+    })
+    .then(response => {
+        if (response.status === 429) {
+            return response.json().then(data => {
+                throw new Error(data.message);
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            const container = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message own';
             
-            if (!message) return;
+            const date = new Date();
+            const time = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
             
-            fetch('/api/chat/send', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: JSON.stringify({ message })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    const container = document.getElementById('chat-messages');
-const msgDiv = document.createElement('div');
-msgDiv.className = 'message own';
-
-const date = new Date();
-const time = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-
-// Аватарка для своего сообщения
-let avatarHtml = '';
-if (data.message.user?.avatar && data.message.user.avatar !== 'null' && data.message.user.avatar !== '') {
-    avatarHtml = `<img src="${data.message.user.avatar}" class="message-avatar" style="object-fit: cover; width: 24px; height: 24px; border-radius: 50%; margin-right: 8px;">`;
-} else {
-    const letter = data.message.user?.username?.charAt(0).toUpperCase() || '?';
-    avatarHtml = `<div class="message-avatar" style="background: ${getAvatarColor(data.message.user?.username || '')}; width: 24px; height: 24px; border-radius: 50%; margin-right: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: white;">${letter}</div>`;
+            let avatarHtml = '';
+            if (data.message.user?.avatar && data.message.user.avatar !== 'null' && data.message.user.avatar !== '') {
+                avatarHtml = `<img src="${data.message.user.avatar}" class="message-avatar" style="object-fit: cover;">`;
+            } else {
+                const letter = data.message.user?.username?.charAt(0).toUpperCase() || '?';
+                const color = getAvatarColor(data.message.user?.username || '');
+                avatarHtml = `<div class="message-avatar" style="background: ${color};">${letter}</div>`;
+            }
+            
+            msgDiv.innerHTML = `
+                <div class="message-header">
+                    ${avatarHtml}
+                    <span class="message-username">${data.message.user?.username || 'Аноним'}</span>
+                    <span class="message-time">${time}</span>
+                </div>
+                <div class="message-text">${escapeHtml(data.message.message)}</div>
+            `;
+            
+            container.appendChild(msgDiv);
+            messageIds.add(data.message.id);
+            if (data.message.id > lastMessageId) {
+                lastMessageId = data.message.id;
+            }
+            
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка отправки:', error);
+        
+        // Показываем уведомление пользователю
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ff4444;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            z-index: 10001;
+            animation: fadeOut 10s forwards;
+        `;
+        notification.textContent = error.message || '❌ Слишком часто! Подождите 10 секунд';
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 10000);
+    });
 }
 
-msgDiv.innerHTML = `
-    <div class="message-header" style="display: flex; align-items: center; margin-bottom: 2px;">
-        ${avatarHtml}
-        <span class="message-username" style="font-size: 13px; font-weight: bold; color: #ffd700;">${data.message.user?.username || 'Аноним'}</span>
-        <span class="message-time" style="font-size: 10px; color: rgba(255,255,255,0.6); margin-left: auto;">${time}</span>
-    </div>
-    <div class="message-text" style="font-size: 13px; padding: 6px 10px; background: rgba(255,255,255,0.1); border-radius: 10px; word-break: break-word; margin-left: 32px;">${escapeHtml(data.message.message)}</div>
-`;                    
-                    container.appendChild(msgDiv);
-                    messageIds.add(data.message.id);
-                    if (data.message.id > lastMessageId) {
-                        lastMessageId = data.message.id;
-                    }
-                    
-                    input.value = '';
-                    container.scrollTop = container.scrollHeight;
-                }
-            })
-            .catch(error => console.error('Ошибка отправки:', error));
-        }
+// Добавляем стили для анимации (добавь это в начало скрипта или в <head>)
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes  fadeOut {
+        0% { opacity: 1; }
+        80% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+
 
         document.addEventListener('DOMContentLoaded', () => {
             loadInitialMessages();
