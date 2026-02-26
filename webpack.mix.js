@@ -11,6 +11,4 @@ const mix = require('laravel-mix');
  |
  */
 
-mix.js('resources/dist/js/app.js', 'js');
-
-mix.disableNotifications();
+mix.js('resources/dist/js/app.js', 'public/js/app.js').vue({ version: 2 });

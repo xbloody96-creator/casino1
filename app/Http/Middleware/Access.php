@@ -23,15 +23,10 @@ class Access
     public function handle($request, Closure $next, $role)
     {
         if($this->auth) {
-            switch($role) {
-                case 'manager':
-                    if(!$this->auth->is_admin && !$this->auth->is_manager) {
-                        return new RedirectResponse(url('/'));
-                    }
-                break;
+            switch($role){
                 case 'admin':
                     if(!$this->auth->is_admin) {
-                        if($this->auth->is_manager) return new RedirectResponse(url('/admin/promocodes'));
+                        if($this->auth->is_promocoder) return new RedirectResponse(url('/admin/promocodes'));
                         return new RedirectResponse(url('/'));
                     }
                 break;

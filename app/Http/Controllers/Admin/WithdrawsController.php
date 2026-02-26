@@ -68,56 +68,8 @@ class WithdrawsController extends Controller
             ];
         }
 
-        $currency = 0;
-
-        switch($withdraw->system) {
-            case 'fk':
-                $currency = 133;
-            break;
-            case 'qiwi':
-                $currency = 63;
-            break;
-            case 'card':
-                $currency = 94;
-            break;
-        }
-    
-        $data = [
-            'wallet_id' => $this->config->wallet_id,
-            'order_id'  => $withdraw->id,
-            'purse'     => $withdraw->wallet,
-            'amount'    => $withdraw->sumWithCom,
-            'desc'      => $this->config->wallet_desc,
-            'currency'  => $currency,
-            'sign'      => md5($this->config->wallet_id.$currency.$withdraw->sumWithCom.$withdraw->wallet.$this->config->wallet_secret),
-            'action'    => 'cashout',
-        ];
-    
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, 'https://fkwallet.com/api_v1.php');
-        curl_setopt($ch, CURLOPT_HEADER, 0);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, 0);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_POST, 1);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-        $result = trim(curl_exec($ch));
-        $c_errors = curl_error($ch);
-        curl_close($ch);
-    
-        $data = json_decode($result, true);
-    
-        if($data['status'] == 'error') {
-            return [
-                'error' => true,
-                'message' => $data['desc']
-            ];
-        }
-
         $withdraw->update([
-            'status' => ($withdraw->system !== 'fk') ? 3 : 1,
+            'status' => 3
         ]);
 
         return [
@@ -126,18 +78,12 @@ class WithdrawsController extends Controller
         ];
     }
 
-    public function getById(Request $request)
+    public function waitingSend(Request $request)
     {
-        $withdraw = Withdraw::where('withdraws.id', $request->id)
-            ->join('users', 'users.id', '=', 'withdraws.user_id')
-            ->select('users.username as username', 'withdraws.*')
-            ->first();
-        return $withdraw;
-    }
+        $id = $request->id;
+        $status = $request->status;
 
-    public function sendFake($id)
-    {
-        $withdraw = Withdraw::find($id);
+        $withdraw = Withdraw::where('id', $id)->lockForUpdate()->first();
 
         if(!$withdraw) {
             return [
@@ -147,7 +93,7 @@ class WithdrawsController extends Controller
             ];
         }
 
-        if($withdraw->status > 0) {
+        if($withdraw->status != 3) {
             return [
                 'error' => true,
                 'message' => 'Статус выплаты уже изменен ранее',
@@ -155,10 +101,24 @@ class WithdrawsController extends Controller
             ];
         }
 
-        $withdraw->status = 1;
-        $withdraw->fake = 1;
-        $withdraw->save();
+        $withdraw->update([
+            'status' => 1
+        ]);
 
-        return redirect()->back();
+        return [
+            'message' => 'Выплата завершена',
+            'status' => $withdraw->status
+        ];
+    }
+
+    public function getById(Request $request)
+    {
+    
+        $withdraw = Withdraw::where('withdraws.id', $request->id)
+            ->join('users', 'users.id', '=', 'withdraws.user_id')
+            ->where('users.is_youtuber', '<', 1)
+            ->select('users.username as username', 'withdraws.*')
+            ->first();
+        return $withdraw;
     }
 }

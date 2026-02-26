@@ -1,36 +1,30 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
-import Home from './pages/Home/Home'
-import Dice from './pages/Dice'
-import Mines from './pages/Mines'
-import Bubbles from './pages/Bubbles'
-import Wheel from './pages/Wheel'
-import Plinko from './pages/Plinko'
-import Slots from './pages/Slots'
-import Lives from './pages/Lives'
-import SlotsGame from './pages/SlotsGame'
-import LivesGame from './pages/LivesGame'
-import Bonus from './pages/Bonus/Bonus'
-import Ref from './pages/Ref'
-import Faq from './pages/Faq'
-import Profile from './pages/Profile'
-import Payment from './pages/Payment'
-import Withdraw from './pages/Withdraw'
-import Tournament from './pages/Tournament/Tournament'
-import Tournaments from './pages/Tournament/Tournaments'
+import Dice from './pages/Dice.vue'
+import Mines from './pages/Mines.vue'
+import Bubbles from './pages/Bubbles.vue'
+import Wheel from './pages/Wheel.vue'
+import Allin from './pages/Allin.vue'
+import Blackjack from './pages/Blackjack.vue'
+import Slots from './pages/Slots.vue'
+import Slot from './pages/Slot.vue'
+import Bonus from './pages/Bonus/Bonus.vue'
+import Promo from './pages/Promo.vue'
+import Ref from './pages/Ref.vue'
+import Faq from './pages/Faq.vue'
+import Terms from './pages/Terms.vue'
+import Policy from './pages/Policy.vue'
+import Payment from './pages/Payment.vue'
+import Withdraw from './pages/Withdraw.vue'
+import Main from './pages/Main.vue'
 
 Vue.use(VueRouter)
 
 const routes = [
     {
         path: '/',
-        name: 'home',
-        component: Home
-    },
-    {
-        path: '/profile',
-        name: 'profile',
-        component: Profile
+        name: 'main',
+        component: Main
     },
     {
         path: '/dice',
@@ -53,30 +47,25 @@ const routes = [
         component: Wheel
     },
     {
-        path: '/plinko',
-        name: 'plinko',
-        component: Plinko
+        path: '/allin',
+        name: 'allin',
+        component: Allin
     },
     {
+        path: '/blackjack',
+        name: 'blackjack',
+        component: Blackjack
+    },
+    /*{
         path: '/slots',
         name: 'slots',
         component: Slots
     },
     {
-        path: '/live',
-        name: 'live',
-        component: Lives
-    },
-    {
         path: '/slots/game/:id/:type?',
-        name: 'slots',
-        component: SlotsGame
-    },
-    {
-        path: '/live/game/:id',
-        name: 'live',
-        component: LivesGame
-    },
+        name: 'slot',
+        component: Slot
+    },*/
     {
         path: '/ref',
         name: 'ref',
@@ -87,6 +76,11 @@ const routes = [
         name: 'bonus',
         component: Bonus
     },
+    /*{
+        path: '/promo',
+        name: 'promo',
+        component: Promo
+    },*/
     {
         path: '/pay',
         name: 'payment',
@@ -103,15 +97,15 @@ const routes = [
         component: Faq
     },
     {
-        path: '/tournaments',
-        name: 'tournaments',
-        component: Tournaments
+        path: '/terms',
+        name: 'terms',
+        component: Terms
     },
     {
-        path: '/tournament/:id',
-        name: 'tournament',
-        component: Tournament
-    }
+        path: '/policy',
+        name: 'policy',
+        component: Policy
+    },
 ]
 
 const router = new VueRouter({

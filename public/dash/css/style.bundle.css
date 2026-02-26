@@ -139,8 +139,7 @@ a {
   text-decoration: none;
   background-color: transparent; }
   a:hover {
-    color: #2739c1;
-    text-decoration: underline; }
+    color: #2739c1; }
 
 a:not([href]):not([tabindex]) {
   color: inherit;
@@ -2458,10 +2457,8 @@ fieldset:disabled a.btn {
   color: #5867dd;
   text-decoration: none; }
   .btn-link:hover {
-    color: #2739c1;
-    text-decoration: underline; }
+    color: #2739c1; }
   .btn-link:focus, .btn-link.focus {
-    text-decoration: underline;
     -webkit-box-shadow: none;
     box-shadow: none; }
   .btn-link:disabled, .btn-link.disabled {
@@ -3976,9 +3973,6 @@ input[type="button"].btn-block {
     content: "/"; }
 
 .breadcrumb-item + .breadcrumb-item:hover::before {
-  text-decoration: underline; }
-
-.breadcrumb-item + .breadcrumb-item:hover::before {
   text-decoration: none; }
 
 .breadcrumb-item.active {
@@ -3987,6 +3981,7 @@ input[type="button"].btn-block {
 .pagination {
   display: -webkit-box;
   display: -ms-flexbox;
+  justify-content: center;
   display: flex;
   padding-left: 0;
   list-style: none;
@@ -8028,8 +8023,6 @@ a.text-dark:hover, a.text-dark:focus {
     text-shadow: none !important;
     -webkit-box-shadow: none !important;
     box-shadow: none !important; }
-  a:not(.btn) {
-    text-decoration: underline; }
   abbr[title]::after {
     content: " (" attr(title) ")"; }
   pre {
@@ -16072,7 +16065,7 @@ canvas {
   -ms-user-select: none; }
 
 /* Customize website's scrollbar like Mac OS */
-/* 
+/*
 ::-webkit-scrollbar {
     background-color:#f6f6f6;
     width:14px;

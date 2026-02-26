@@ -7,6 +7,7 @@
  * @author   Taylor Otwell <taylor@laravel.com>
  */
 
+ini_set('memory_limit', '2G');
 define('LARAVEL_START', microtime(true));
 
 /*

@@ -7,31 +7,31 @@ import Notifications from 'vue-notification'
 import VueSocketIO from 'vue-socket.io'
 import Clipboard from 'v-clipboard'
 import MQ from 'vue-match-media/src'
-import { ModalPlugin, BPaginationNav } from 'bootstrap-vue'
+import { ModalPlugin } from 'bootstrap-vue'
 import 'bootstrap/dist/css/bootstrap.css'
 import 'bootstrap-vue/dist/bootstrap-vue.css'
-import { VBTooltip } from 'bootstrap-vue'
+import { BPaginationNav } from 'bootstrap-vue'
+import VueFullscreen from 'vue-fullscreen'
 
 const moment = require('moment')
 require('moment/locale/ru')
+
+Vue.use(VueAxios, axios)
+Vue.use(VueFullscreen)
+Vue.use(Notifications)
+Vue.use(ModalPlugin)
+Vue.use(Clipboard)
+Vue.use(MQ)
+Vue.component('b-pagination-nav', BPaginationNav)
+Vue.use(require('vue-moment'), {
+    moment
+})
 
 import { directive as onClickaway } from 'vue-clickaway'
 Vue.directive('on-clickaway', onClickaway)
 
 import VueObserveVisibility from "vue-observe-visibility";
 Vue.use(VueObserveVisibility);
-
-Vue.component('b-pagination-nav', BPaginationNav)
-Vue.use(VueAxios, axios)
-Vue.use(Notifications)
-Vue.use(ModalPlugin)
-Vue.use(Clipboard)
-Vue.use(MQ)
-Vue.use(require('vue-moment'), {
-    moment
-})
-
-Vue.directive('b-tooltip', VBTooltip)
 
 Vue.config.productionTip = false
 
@@ -74,7 +74,7 @@ const app = new Vue({
             .then(response => {
                 const {data} = response;
                 this.isLoading = false;
-                
+
                 if(data.user) {
                     this.config = data.config
                     this.user = data.user
@@ -93,7 +93,7 @@ const app = new Vue({
     mq: {
         phone: '(max-width: 768px)',
         tablet: '(max-width: 1024px)',
-        desktop: '(min-width: 992px)'
+        desktop: '(min-width: 1024px)'
     },
     router,
     render: h => h(Layout)

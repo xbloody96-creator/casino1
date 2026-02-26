@@ -14,50 +14,6 @@ class FakeController extends Controller
 {
     private $mine;
 
-    // Plinko multipliers
-    private $plinkoMultipliers = [
-        'low' => [
-            8 => [5.6, 2.1, 1.1, 1, 0.5, 1, 1.1, 2.1, 5.6],
-            9 => [5.6, 2, 1.6, 1, 0.7, 0.7, 1, 1.6, 2, 5.6],
-            10 => [8.9, 3, 1.4, 1.1, 1, 0.5, 1, 1.1, 1.4, 3, 8.9],
-            11 => [8.4, 3, 1.9, 1.3, 1, 0.7, 0.7, 1, 1.3, 1.9, 3, 8.4],
-            12 => [10, 3, 1.6, 1.4, 1.1, 1, 0.5, 1, 1.1, 1.4, 1.6, 3, 10],
-            13 => [8.1, 4, 3, 1.9, 1.2, 0.9, 0.7, 0.7, 0.9, 1.2, 1.9, 3, 4, 8.1],
-            14 => [7.1, 4, 1.9, 1.4, 1.3, 1.1, 1, 0.5, 1, 1.1, 1.3, 1.4, 1.9, 4, 7.1],
-            15 => [15, 8, 3, 2, 1.5, 1.1, 1, 0.7, 0.7, 1, 1.1, 1.5, 2, 3, 8, 15],
-            16 => [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, 0.5, 1, 1.1, 1.2, 1.4, 1.4, 2, 9, 16]
-        ],
-        'medium' => [
-            8 => [13, 3, 1.3, 0.7, 0.4, 0.7, 1.3, 3, 13],
-            9 => [18, 4, 1.7, 0.9, 0.5, 0.5, 0.9, 1.7, 4, 18],
-            10 => [22, 5, 2, 1.4, 0.6, 0.4, 0.6, 1.4, 2, 5, 22],
-            11 => [24, 6, 3, 1.8, 0.7, 0.5, 0.5, 0.7, 1.8, 3, 6, 24],
-            12 => [33, 11, 4, 2, 1.1, 0.6, 0.3, 0.6, 1.1, 2, 4, 11, 33],
-            13 => [43, 13, 6, 3, 1.3, 0.7, 0.4, 0.4, 0.7, 1.3, 3, 6, 13, 43],
-            14 => [58, 15, 7, 4, 1.9, 1, 0.5, 0.2, 0.5, 1, 1.9, 4, 7, 15, 58],
-            15 => [88, 18, 11, 5, 3, 1.3, 0.5, 0.3, 0.3, 0.5, 1.3, 3, 5, 11, 18, 88],
-            16 => [110, 41, 10, 5, 3, 1.5, 1, 0.5, 0.3, 0.5, 1, 1.5, 3, 5, 10, 41, 110]
-        ],
-        'high' => [
-            8 => [29, 4, 1.5, 0.3, 0.2, 0.3, 1.5, 4, 29],
-            9 => [43, 7, 2, 0.6, 0.2, 0.2, 0.6, 2, 7, 43],
-            10 => [76, 10, 3, 0.9, 0.3, 0.2, 0.3, 0.9, 3, 10, 76],
-            11 => [120, 14, 5.2, 1.4, 0.4, 0.2, 0.2, 0.4, 1.4, 5.2, 14, 120],
-            12 => [170, 24, 8.1, 2, 0.7, 0.2, 0.2, 0.2, 0.7, 2, 8.1, 24, 170],
-            13 => [260, 37, 11, 4, 1, 0.2, 0.2, 0.2, 0.2, 1, 4, 11, 37, 260],
-            14 => [420, 56, 18, 5, 1.9, 0.3, 0.2, 0.2, 0.2, 0.3, 1.9, 5, 18, 56, 420],
-            15 => [620, 83, 27, 8, 3, 0.5, 0.2, 0.2, 0.2, 0.2, 0.5, 3, 8, 27, 83, 620],
-            16 => [1000, 130, 26, 9, 4, 2, 0.2, 0.2, 0.2, 0.2, 0.2, 2, 4, 9, 26, 130, 1000]
-        ]
-    ];
-
-    // Wheel multipliers
-    private $wheelMultipliers = [
-        1 => [0, 1.2, 1.5], // low risk
-        2 => [0, 1.2, 1.5, 3, 5], // medium risk
-        3 => [0, 49.5] // high risk
-    ];
-
     public function __construct(Mine $mine)
     {
         $this->mine = $mine;
@@ -71,119 +27,15 @@ class FakeController extends Controller
             return 'bot not found';
         }
 
-        $rnd = mt_rand(0, 3);
+        $rnd = mt_rand(0, 1);
 
-        switch ($rnd) {
-            case 0:
-                $this->createDiceGame($bot);
-                break;
-            case 1:
-                $this->createRandomMines($bot);
-                break;
-            case 2:
-                $this->createPlinkoGame($bot);
-                break;
-            case 3:
-                $this->createWheelGame($bot);
-                break;
+        if ($rnd === 0) {
+            $this->createDiceGame($bot);
+        } else {
+            $this->createRandomMines($bot);
         }
 
         return 'ok';
-    }
-
-    private function createPlinkoGame($bot)
-    {
-        $bet = mt_rand(10, 500) / 10; // 1-50
-        $pins = mt_rand(8, 16);
-        $difficulties = ['low', 'medium', 'high'];
-        $difficulty = $difficulties[mt_rand(0, 2)];
-        
-        $multipliers = $this->plinkoMultipliers[$difficulty][$pins];
-        $bucketCount = count($multipliers);
-        
-        // Weighted random - center buckets more likely
-        $weights = [];
-        $center = ($bucketCount - 1) / 2;
-        for ($i = 0; $i < $bucketCount; $i++) {
-            $distance = abs($i - $center);
-            $weights[$i] = max(1, 10 - $distance * 2);
-        }
-        
-        $totalWeight = array_sum($weights);
-        $rand = mt_rand(1, $totalWeight);
-        $bucket = 0;
-        $cumulative = 0;
-        
-        foreach ($weights as $i => $weight) {
-            $cumulative += $weight;
-            if ($rand <= $cumulative) {
-                $bucket = $i;
-                break;
-            }
-        }
-        
-        $coef = $multipliers[$bucket];
-        $win = $bet * $coef;
-        
-        $game = Game::create([
-            'user_id' => $bot->id,
-            'game' => 'plinko',
-            'bet' => $bet,
-            'chance' => $pins, // используем для хранения pins
-            'win' => $win,
-            'type' => $win > $bet ? 'win' : 'lose',
-            'fake' => 1
-        ]);
-
-        if ($win > 0) {
-            Redis::publish('newGame', json_encode([
-                'id' => $game->id,
-                'type' => 'plinko',
-                'username' => $bot->username,
-                'amount' => $bet,
-                'coeff' => $coef,
-                'result' => $win
-            ]));
-        }
-    }
-
-    private function createWheelGame($bot)
-    {
-        $bet = mt_rand(10, 500) / 10; // 1-50
-        $level = mt_rand(1, 3);
-        
-        $multipliers = $this->wheelMultipliers[$level];
-        
-        // Random multiplier based on level
-        if ($level == 3) {
-            // High risk - mostly 0, rarely 49.5
-            $coef = mt_rand(1, 100) <= 2 ? 49.5 : 0;
-        } else {
-            $coef = $multipliers[mt_rand(0, count($multipliers) - 1)];
-        }
-        
-        $win = $bet * $coef;
-        
-        $game = Game::create([
-            'user_id' => $bot->id,
-            'game' => 'wheel',
-            'bet' => $bet,
-            'chance' => $level, // используем для хранения level
-            'win' => $win,
-            'type' => $win > $bet ? 'win' : 'lose',
-            'fake' => 1
-        ]);
-
-        if ($win > 0) {
-            Redis::publish('newGame', json_encode([
-                'id' => $game->id,
-                'type' => 'wheel',
-                'username' => $bot->username,
-                'amount' => $bet,
-                'coeff' => $coef,
-                'result' => $win
-            ]));
-        }
     }
 
     private function createRandomMines($bot)

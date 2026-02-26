@@ -10,8 +10,7 @@ use Illuminate\Support\Facades\Redis;
 
 use App\User;
 use App\Profit;
-use App\Transaction;
-
+use App\Action;
 use Auth;
 use DB;
 
@@ -46,7 +45,7 @@ class WheelController extends Controller
                 for($i = 0; $i <= 35; $i++) $items[] = 'blue';
             break;
 
-            case 2: 
+            case 2:
                 for($i = 0; $i <= 25; $i++) $items[] = 'lose';
                 for($i = 0; $i <= 13; $i++) $items[] = 'blue';
                 for($i = 0; $i <= 8; $i++) $items[] = 'red';
@@ -86,7 +85,6 @@ class WheelController extends Controller
 
         $user->balance += $totalWin;
         $user->wheel += $totalWin;
-
         $user->wager -= $request->bet;
 
         if($user->wager < 0) {
@@ -112,27 +110,29 @@ class WheelController extends Controller
                 'coeff' => $coef,
                 'result' => $totalWin
             ]));
-
-            Transaction::create([
-                'user_id' => $this->user->id,
-                'action'  => 'Выигрыш в Wheel',
-                'amount'  => $totalWin,
-                'type'    => 'up'
-            ]);
-
         } else {
             if(!$user->is_youtuber) {
                 $this->profit->bank_wheel += $request->bet / 100 * (100 - $this->profit->comission);
                 $this->profit->save();
             }
-
-            Transaction::create([
-                'user_id' => $this->user->id,
-                'action'  => 'Проигрыш в Wheel',
-                'amount'  => $request->bet,
-                'type'    => 'down'
-            ]);
         }
+
+        if(!(\Cache::has('user.'.$this->user->id.'.historyBalance'))){ \Cache::put('user.'.$this->user->id.'.historyBalance', '[]'); }
+
+        $hist_balance =	array(
+            'user_id' => $this->user->id,
+            'type' => 'Ставка в Wheel',
+            'balance_before' => round($this->user->balance, 2),
+            'balance_after' => round($this->user->balance + $totalWin - $request->bet, 2),
+            'date' => date('d.m.Y H:i:s')
+        );
+
+        $cashe_hist_user = \Cache::get('user.'.$this->user->id.'.historyBalance');
+
+        $cashe_hist_user = json_decode($cashe_hist_user);
+        $cashe_hist_user[] = $hist_balance;
+        $cashe_hist_user = json_encode($cashe_hist_user);
+        \Cache::put('user.'.$this->user->id.'.historyBalance', $cashe_hist_user);
 
         return [
             'balance' => $user->balance,
@@ -156,7 +156,7 @@ class WheelController extends Controller
                 'red' => 1.5,
                 'green' => 3,
                 'pink' => 5,
-                'lose' => 0  
+                'lose' => 0
             ],
             [
                 'pink' => 49.5,

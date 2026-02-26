@@ -1,13 +1,16 @@
 <template>
     <div>
         <Ellipsis v-if="isLoading" />
-        <div v-else>
-            <div class="content cards col-12 p-0">
-                <div class="card-header"><span>Пополнить счет</span></div>
+        <div class="content" v-else>
+            <div class="cards col-12 p-0">
+                <div class="card-header rows" style="padding: 0;">
+                    <span class="col-6 wallet-btns isActive">Пополнить</span>
+                    <span class="col-6 wallet-btns" @click="$root.$emit('open', 'withdraw')">Вывести</span>
+                </div>
                 <div class="pt-4 pb-4 col-12">
                     <div class="withdraw container">
                         <div class="col-6 p-0">
-                            <div 
+                            <div
                                 style="margin-bottom: 1rem; background-color: rgba(0, 128, 0, 0.6); color: white !important; border-radius: 5px; padding: 15px;"
                                 v-if="'воскресенье' == eventBuy"
                             >
@@ -16,73 +19,93 @@
                                 <div>Бонус <strong>+10%</strong> на пополнения от 150 рублей!</div>
                             </div>
                             <div class="inbox mb-2">
-                                <label>Выберите систему:</label> 
+                                <label>Выберите систему:</label>
                                 <div class="rows">
-                                    <div 
-                                        class="pay-box" 
+                                    <div
+                                        class="pay-box"
+                                        :class="[system == 'aaio_card' ? 'isActive' : '']"
+                                        @click="system = 'aaio_card'"
+                                    >
+                                        <!-- <div class="pay-action">+10%</div> -->
+                                        <img src="/assets/image/card.png?v=2" class="pay-img" />
+                                        <div class="pay-title">Карты</div>
+                                    </div>
+                                    <div
+                                        class="pay-box"
+                                        :class="[system == 'aaio_qiwi' ? 'isActive' : '']"
+                                        @click="system = 'aaio_qiwi'"
+                                    >
+                                        <!-- <div class="pay-action">+10%</div> -->
+                                        <img src="/assets/image/qiwi.png" class="pay-img" />
+                                        <div class="pay-title">Qiwi Wallet</div>
+                                    </div>
+                                    <div
+                                        class="pay-box"
+                                        :class="[system == 'aaio_sbp' ? 'isActive' : '']"
+                                        @click="system = 'aaio_sbp'"
+                                    >
+                                        <!-- <div class="pay-action">+10%</div> -->
+                                        <img src="/assets/image/sbp.png?v=2" class="pay-img" />
+                                        <div class="pay-title">СБП</div>
+                                    </div>
+                                    <div
+                                        class="pay-box"
                                         :class="[system == 'fk' ? 'isActive' : '']"
                                         @click="system = 'fk'"
                                     >
-                                        <img src="/assets/image/fkwallet.png" class="pay-img" />
+                                        <img src="/assets/image/fk.svg" style="width: 120px;" class="pay-img" />
                                         <div class="pay-title">FK Wallet</div>
                                     </div>
-                                    <div 
-                                        class="pay-box" 
-                                        :class="[system == 'sbp' ? 'isActive' : '']"
-                                        @click="system = 'sbp'"
+                                    <div
+                                        class="pay-box"
+                                        :class="[system == 'aaio_ym' ? 'isActive' : '']"
+                                        @click="system = 'aaio_ym'"
                                     >
-                                        <img src="/assets/image/sbp.png" class="pay-img" />
-                                        <div class="pay-title">СБП</div>
+                                        <!-- <div class="pay-action">+10%</div> -->
+                                        <img src="/assets/image/io.svg" class="pay-img" />
+                                        <div class="pay-title">Юмани</div>
                                     </div>
-                                    <div 
-                                        class="pay-box" 
-                                        :class="[system == 'qiwi' ? 'isActive' : '']"
-                                        @click="system = 'qiwi'"
+                                    <div
+                                        class="pay-box"
+                                        :class="[system == 'aaio_usdt' ? 'isActive' : '']"
+                                        @click="system = 'aaio_usdt'"
                                     >
-                                        <img src="/assets/image/qiwi.png" class="pay-img" />
-                                        <div class="pay-title">Qiwi</div>
-                                    </div>
-                                    <div 
-                                        class="pay-box" 
-                                        :class="[system == 'card' ? 'isActive' : '']"
-                                        @click="system = 'card'"
-                                    >
-                                        <img src="/assets/image/card.png" class="pay-img" />
-                                        <div class="pay-title">Карта</div>
+                                        <!-- <div class="pay-action">+10%</div> -->
+                                        <img src="/assets/image/usdt.svg" class="pay-img" />
+                                        <div class="pay-title">USDT</div>
                                     </div>
                                 </div>
                             </div>
                             <div class="form-group">
-                                <input 
-                                    type="text" 
-                                    placeholder="Введите промокод, если есть" 
-                                    class="form-control" 
+                                <label>Промокод:</label>
+                                <input
+                                    type="text"
+                                    placeholder="Введите промокод, если есть"
+                                    class="form-control"
                                     v-model="promocode"
                                 />
                             </div>
-
-                            <!-- TON Payment Section -->
                             <div class="form-group mt-3">
-                                <label>Введите сумму пополнения: 
+                                <label>Введите сумму пополнения:
                                     <span class="text-danger">*</span>
                                 </label>
                                 <div class="rows mt-1 mb-2">
-                                    <button class="amount-number" @click="sum = 200">200</button> 
-                                    <button class="amount-number" @click="sum = 500">500</button> 
+                                    <button class="amount-number" @click="sum = 200">200</button>
+                                    <button class="amount-number" @click="sum = 500">500</button>
                                     <button class="amount-number" @click="sum = 1500">1500</button>
-                                    <button class="amount-number" @click="sum = 3000">3000</button> 
+                                    <button class="amount-number" @click="sum = 3000">3000</button>
                                     <button class="amount-number" @click="sum = 5000">5000</button>
                                 </div>
-                                <input 
-                                    type="number" 
-                                    placeholder="Сумма" 
-                                    class="form-control" 
+                                <input
+                                    type="number"
+                                    placeholder="Сумма"
+                                    class="form-control"
                                     v-model="sum"
                                 />
                             </div>
                             <div class="rows with-form-bottom">
-                                <button 
-                                    class="button blue" 
+                                <button
+                                    class="button blue"
                                     style="margin: 0px auto; width: 100%;"
                                     @click="create"
                                 >
@@ -110,29 +133,25 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr 
-                            v-for="payment in allPayments" 
-                            :key="payment.id + '-' + payment.system"
+                        <tr
+                            v-for="payment in payments"
+                            :key="payment.id"
                         >
                             <td class="system_wallet">
-                                <img v-if="payment.system === 'ton'" src="/assets/image/ton.svg" style="height: 30px;" />
-                                <img v-else src="/assets/image/fkwallet.png" style="height: 30px;" />
+                                <img src="/assets/image/fk.png" style="height: 30px;" />
                             </td>
-                            <td>{{ parseFloat(payment.sum).toFixed(2) }} ₽</td>
-                            <td 
+                            <td>{{ parseFloat(payment.sum).toFixed(2) }}</td>
+                            <td
                                 :class="[
                                     {'text-warning': payment.status == 0},
-                                    {'text-success': payment.status == 1},
-                                    {'text-danger': payment.status == 3}
+                                    {'text-success': payment.status == 1}
                                 ]"
                             >
-                                {{ getPaymentStatusText(payment.status) }}
+                                {{ payment.status == 1 ? 'Зачислено на счет' : 'Ожидание' }}
                             </td>
                             <td>{{ $moment(payment.created_at).format('lll') }}</td>
                         </tr>
-                        <tr v-if="allPayments.length == 0">
-                            <td colspan="4" class="p-3">История пуста</td>
-                        </tr>
+                        <td colspan="6" class="p-3" v-if="payments.length == 0">История пуста</td>
                     </tbody>
                 </table>
             </div>
@@ -153,19 +172,7 @@ export default {
             system: 'fk',
             promocode: null,
             sum: null,
-            payments: [],
-            tonPaymentsHistory: [],
-            // TON Data
-            tonRate: 120,
-            tonMinRub: 12,
-            tonMinTon: 0.1,
-            tonLoading: false,
-            tonWallet: '',
-            tonMemo: '',
-            tonQrCode: null,
-            tonStatus: 0,
-            tonCheckInterval: null,
-            tonRateInterval: null
+            payments: null
         }
     },
     methods: {
@@ -201,230 +208,45 @@ export default {
             this.$root.axios.post('/payment/init')
             .then(response => {
                 const {data} = response
-                
+
                 this.isLoading = false
-                this.payments = data.payments || []
+                this.payments = data.payments
             })
-            // Load TON payments history
-            this.$root.axios.post('/ton/history').then(res => {
-                this.tonPaymentsHistory = res.data.payments || []
-            }).catch(() => {
-                this.tonPaymentsHistory = []
-            })
-            // Load TON info
-            this.loadTonInfo()
-        },
-        // TON Methods
-        loadTonInfo() {
-            this.tonLoading = true
-            this.$root.axios.post('/ton/info').then(res => {
-                this.tonRate = res.data.rate || 120
-                this.tonMinRub = res.data.min_rub || 12
-                this.tonMinTon = res.data.min_ton || 0.1
-                this.tonWallet = res.data.wallet || ''
-                this.tonMemo = res.data.memo || ''
-                this.generateTonQR()
-                this.startTonAutoCheck()
-                this.startTonRateUpdate()
-                this.tonLoading = false
-            }).catch(() => {
-                this.tonLoading = false
-            })
-        },
-        generateTonQR() {
-            const tonLink = `ton://transfer/${this.tonWallet}?text=${this.tonMemo}`
-            this.tonQrCode = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(tonLink)}`
-        },
-        startTonAutoCheck() {
-            this.tonCheckInterval = setInterval(() => {
-                this.checkBalance()
-            }, 10000)
-        },
-        startTonRateUpdate() {
-            // Обновляем курс каждые 3 минуты
-            this.tonRateInterval = setInterval(() => {
-                this.updateTonRate()
-            }, 180000)
-        },
-        async updateTonRate() {
-            try {
-                const res = await this.$root.axios.post('/ton/rate')
-                if (res.data.rate) {
-                    this.tonRate = res.data.rate
-                    this.tonMinTon = res.data.min_ton
-                }
-            } catch (e) {}
-        },
-        clearTonIntervals() {
-            if (this.tonCheckInterval) clearInterval(this.tonCheckInterval)
-            if (this.tonRateInterval) clearInterval(this.tonRateInterval)
-        },
-        async checkBalance() {
-            try {
-                const res = await this.$root.axios.post('/user/init')
-                if (res.data.user && res.data.user.balance > this.$root.user.balance) {
-                    const diff = res.data.user.balance - this.$root.user.balance
-                    this.$root.user.balance = res.data.user.balance
-                    this.tonStatus = 1
-                    this.$root.$emit('noty', {
-                        title: 'Успешно!',
-                        text: `+${diff.toFixed(2)} ₽`,
-                        type: 'success'
-                    })
-                }
-            } catch (e) {}
-        },
-        copyText(text) {
-            navigator.clipboard.writeText(text).then(() => {
-                this.$root.$emit('noty', {
-                    title: 'Скопировано',
-                    text: 'Текст скопирован в буфер обмена',
-                    type: 'success'
-                })
-            })
-        },
-        getPaymentStatusText(status) {
-            if (status == 1) return 'Зачислено'
-            if (status == 0) return 'Ожидание'
-            if (status == 3) return 'Истек'
-            return 'Неизвестно'
         }
     },
     computed: {
         eventBuy: function() {
             return this.$moment().format("dddd")
-        },
-        allPayments() {
-            const regular = (this.payments || []).map(p => ({
-                ...p,
-                system: 'fk',
-                sum: p.sum
-            }))
-            const ton = (this.tonPaymentsHistory || []).map(p => ({
-                ...p,
-                system: 'ton',
-                sum: p.amount_rub
-            }))
-            return [...regular, ...ton].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
-        },
-        tonStatusClass() {
-            if (this.tonStatus === 1) return 'ton-status-success'
-            return 'ton-status-pending'
-        },
-        tonStatusText() {
-            if (this.tonStatus === 1) return '✓ Платеж получен!'
-            return '⏳ Ожидание платежа...'
         }
     },
     mounted() {
         this.init()
-    },
-    beforeDestroy() {
-        this.clearTonIntervals()
     }
 }
 </script>
 
 
 <style scoped>
-/* TON Payment Styles */
-.ton-box.isActive {
-    border-color: #0088cc !important;
-    background: rgba(0, 136, 204, 0.1) !important;
-}
-.ton-payment-section {
-    margin-top: 15px;
-}
-.ton-loading {
-    text-align: center;
-    padding: 40px;
-    color: #888;
-    font-size: 18px;
-}
-.ton-rate-info {
+.pay-text {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: rgba(0, 136, 204, 0.1);
-    border: 1px solid rgba(0, 136, 204, 0.3);
-    border-radius: 8px;
-    padding: 12px 15px;
-    margin-bottom: 12px;
-}
-.ton-rate-info span { color: #0088cc; }
-.ton-min-info {
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    border-radius: 8px;
-    padding: 12px;
-    text-align: center;
-    margin-bottom: 16px;
-    color: #10b981;
-}
-.ton-qr-section { text-align: center; margin-bottom: 16px; }
-.ton-qr-img {
-    width: 180px;
-    height: 180px;
-    border-radius: 10px;
-    background: #fff;
-    padding: 10px;
-}
-.ton-detail-item { margin-bottom: 12px; }
-.ton-detail-item label {
-    display: block;
-    font-size: 12px;
-    color: #888;
-    margin-bottom: 5px;
-}
-.ton-memo-item label { color: #f59e0b; font-weight: 600; }
-.ton-copy-field {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    padding: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-.ton-copy-field:hover { background: rgba(255, 255, 255, 0.15); }
-.ton-memo-field {
-    background: rgba(245, 158, 11, 0.1);
-    border-color: rgba(245, 158, 11, 0.3);
-    font-weight: 600;
-    font-size: 16px;
-}
-.ton-warning-box {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    background: rgba(245, 158, 11, 0.1);
-    border: 1px solid rgba(245, 158, 11, 0.3);
-    border-radius: 8px;
-    padding: 12px;
-    font-size: 13px;
-    color: #f59e0b;
-    margin: 15px 0;
-}
-.ton-status-box {
-    text-align: center;
-    padding: 12px;
-    border-radius: 8px;
-    font-weight: 500;
-    margin-bottom: 12px;
-}
-.ton-status-pending { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
-.ton-status-success { background: rgba(16, 185, 129, 0.1); color: #10b981; }
-.ton-auto-check {
-    display: flex;
-    align-items: center;
     justify-content: center;
-    gap: 10px;
-    color: #888;
-    font-size: 13px;
+    align-items: center;
+    font-weight: 300;
+    flex-direction: column;
+    user-select: none;
+    position: relative
 }
-/* Original styles */
+.pay-action {
+    position: absolute;
+    right: 0px;
+    top: 0px;
+    background: #0c7f26;
+    border-radius: 0 0 0 6px;
+    padding: 2px;
+    color: #fff;
+    font-size: 13px;
+    min-width: 41px;
+}
 .warning {
     align-items: center;
     display: flex;
@@ -528,7 +350,8 @@ table {
         width: 100%;
     }
 }
-.withdraw .rows {
+
+.inbox > .rows {
     flex-wrap: wrap;
     gap: 10px;
 }

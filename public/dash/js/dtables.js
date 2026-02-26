@@ -35,7 +35,6 @@ var KTDatatablesData = function() {
 			},
 			columns: [
 				{ data: "id", searchable: true },
-				{ data: "unique_id", searchable: true },
 				{ data: "username", searchable: true, orderable: false,
 					render: function (data, type, row) {
 						return '<a href="/admin/users/edit/' + row.id + '" target="_blank">' + data + '</a>';
@@ -59,7 +58,6 @@ var KTDatatablesData = function() {
 						if(row.is_youtuber) privilege += '<span class="kt-badge kt-badge--unified-warning kt-badge--inline kt-badge--pill">Ютубер</span>';
 						if(row.is_worker) privilege += '<span class="kt-badge kt-badge--unified-success kt-badge--inline kt-badge--pill">Сотрудник</span>';
 						if(row.is_bot) privilege += '<span class="kt-badge kt-badge--unified-brand kt-badge--inline kt-badge--pill">Бот</span>';
-						if(row.is_manager) privilege += '<span class="kt-badge kt-badge--unified-brand kt-badge--inline kt-badge--pill">Менеджер</span>';
 						if(privilege.length == 0) privilege += '<span class="kt-badge kt-badge--unified-primary kt-badge--inline kt-badge--pill">Пользователь</span>';
 						return privilege;
 					}
@@ -188,6 +186,7 @@ var KTDatatablesData = function() {
 						return data == 'balance' ? 'Баланс' : 'Депозит';
 					}
 				},
+				{ data: "end_time", searchable: false},
 				{ data: null, searchable: false, orderable: false,
 					render: function (data, type, row) {
 						return '<a href="/admin/promocodes/delete/'+ row.id +'" class="btn btn-sm btn-clean btn-icon btn-icon-md" title="Удалить"><i class="la la-trash"></i></a>';
@@ -218,71 +217,7 @@ var KTDatatablesData = function() {
 			}
 		});
 	};
-	var ranks = function() {
-		var table = $('#ranks');
 
-		table.DataTable({
-			responsive: true,
-			searchDelay: 500,
-			processing: true,
-			serverSide: true,
-			ajax: {
-				url: "/admin/load",
-				type: "POST",
-				data: {
-					type: 'ranks'
-				}
-			},
-			columns: [
-				{ data: "id", searchable: true },
-				{ data: "name", searchable: true },
-				{ data: "bets", searchable: true },
-				{ data: "deposit", searchable: true },
-				{ data: "min_bonus", searchable: true },
-				{ data: "max_bonus", searchable: true },
-				{ data: null, searchable: true, 
-					render: function (data, type, row) {
-						return row.comission+"%";
-					}
-				},
-				{ data: "cashback", searchable: true },
-				{ data: null, searchable: true, 
-					render: function (data, type, row) {
-						return row.reward+"₽";
-					}
-				},
-				{ data: null, searchable: false, orderable: false,
-					render: function (data, type, row) {
-						return '\
-						<a href="/admin/ranks/edit/'+ row.id +'" class="btn btn-sm btn-success btn-sm btn-icon btn-icon-md" title="Редактировать"><i class="la la-edit"></i></a>\
-						';
-					}
-				}
-			],
-			"language": {
-				  "processing": "Подождите...",
-				  "search": "Поиск:",
-				  "lengthMenu": "Показать _MENU_ записей",
-				  "info": "Записи с _START_ по _END_ из _TOTAL_ записей",
-				  "infoEmpty": "Записи с 0 до 0 из 0 записей",
-				  "infoFiltered": "(отфильтровано из _MAX_ записей)",
-				  "infoPostFix": "",
-				  "loadingRecords": "Загрузка записей...",
-				  "zeroRecords": "Записи отсутствуют.",
-				  "emptyTable": "В таблице отсутствуют данные",
-				  "paginate": {
-					"first": "Первая",
-					"previous": "Предыдущая",
-					"next": "Следующая",
-					"last": "Последняя"
-				  },
-				  "aria": {
-					"sortAscending": ": активировать для сортировки столбца по возрастанию",
-					"sortDescending": ": активировать для сортировки столбца по убыванию"
-				  }
-			}
-		});
-	};
 	var bonuses = function() {
 		var table = $('#bonuses');
 
@@ -361,10 +296,10 @@ var KTDatatablesData = function() {
 				{ data: "id", searchable: true },
 				{ data: "username", searchable: true,
 					render: function (data, type, row) {
-						return `<a href="/admin/users/edit/${row.user_id}" target="_blank">${data} ${row.youtuber ? '<i style="color: red; font-size: 24px" class="la la-youtube-play"></i>' : ''}</a>`;
+						return '<a href="/admin/users/edit/' + row.user_id + '" target="_blank">' + data + '</a>';
 					}
 				},
-				{ data: "sum", searchable: false },
+				{ data: "sumWithCom", searchable: false },
 				{ data: "wallet", searchable: true, orderable: false },
 				{ data: "system", searchable: true, orderable: false, 
 					render: function(data, type, row) {
@@ -382,7 +317,6 @@ var KTDatatablesData = function() {
 							<a href="javascript://" onclick="acceptWithdraw(${row.id})" class="btn btn-sm btn-success btn-sm btn-icon btn-icon-md" title="Подтвердить"><i class="la la-send"></i></a>
 							<a href="javascript://" onclick="declineWithdraw(${row.id})" class="btn btn-sm btn-danger btn-sm btn-icon btn-icon-md" title="Удалить"><i class="la la-trash"></i></a>
 							<a href="javascript://" onclick="multiChecker(${row.user_id})" class="btn btn-sm btn-primary btn-sm btn-icon btn-icon-md" title="Инфо"><i class="la la-info"></i></a>
-							<a href="javascript://" onclick="sendFake(${row.id})" class="btn btn-sm btn-warning btn-sm btn-icon btn-icon-md" title="Инфо"><i class="la la-trash"></i></a>
 						`;
 					}
 				}
@@ -432,10 +366,10 @@ var KTDatatablesData = function() {
 				{ data: "id", searchable: true },
 				{ data: "username", searchable: true,
 					render: function (data, type, row) {
-						return `<a href="/admin/users/edit/${row.user_id}" target="_blank">${data} ${row.youtuber ? '<i style="color: red; font-size: 24px" class="la la-youtube-play"></i>' : ''}</a>`;
+						return '<a href="/admin/users/edit/' + row.user_id + '" target="_blank">' + data + '</a>';
 					}
 				},
-				{ data: "sum", searchable: false },
+				{ data: "sumWithCom", searchable: false },
 				{ data: "wallet", searchable: true, orderable: false },
 				{ data: "system", searchable: true, orderable: false, 
 					render: function(data, type, row) {
@@ -447,6 +381,13 @@ var KTDatatablesData = function() {
 						return getFormattedDate(new Date(data))
 					}
 				},
+				{ data: null, searchable: false, orderable: false,
+					render: function (data, type, row) {
+						return `
+							<a href="javascript://" onclick="acceptWaiting(${row.id})" class="btn btn-sm btn-success btn-sm btn-icon btn-icon-md" title="Подтвердить"><i class="la la-send"></i></a>
+						`;
+					}
+				}
 			],
 			"language": {
 				  "processing": "Подождите...",
@@ -493,10 +434,10 @@ var KTDatatablesData = function() {
 				{ data: "id", searchable: true },
 				{ data: "username", searchable: true,
 					render: function (data, type, row) {
-						return `<a href="/admin/users/edit/${row.user_id}" target="_blank">${data} ${row.youtuber ? '<i style="color: red; font-size: 24px" class="la la-youtube-play"></i>' : ''}</a>`;
+						return '<a href="/admin/users/edit/' + row.user_id + '" target="_blank">' + data + '</a>';
 					}
 				},
-				{ data: "sum", searchable: false },
+				{ data: "sumWithCom", searchable: false },
 				{ data: "wallet", searchable: true, orderable: false },
 				{ data: "system", searchable: true, orderable: false, 
 					render: function(data, type, row) {
@@ -507,65 +448,6 @@ var KTDatatablesData = function() {
 					render: function (data, type, row) {
 						return getFormattedDate(new Date(data))
 					}
-				},
-			],
-			"language": {
-				  "processing": "Подождите...",
-				  "search": "Поиск:",
-				  "lengthMenu": "Показать _MENU_ записей",
-				  "info": "Записи с _START_ по _END_ из _TOTAL_ записей",
-				  "infoEmpty": "Записи с 0 до 0 из 0 записей",
-				  "infoFiltered": "(отфильтровано из _MAX_ записей)",
-				  "infoPostFix": "",
-				  "loadingRecords": "Загрузка записей...",
-				  "zeroRecords": "Записи отсутствуют.",
-				  "emptyTable": "В таблице отсутствуют данные",
-				  "paginate": {
-					"first": "Первая",
-					"previous": "Предыдущая",
-					"next": "Следующая",
-					"last": "Последняя"
-				  },
-				  "aria": {
-					"sortAscending": ": активировать для сортировки столбца по возрастанию",
-					"sortDescending": ": активировать для сортировки столбца по убыванию"
-				  }
-			}
-		});
-	};
-
-	var transactions_user = function() {
-		var table = $('#transactions');
-
-		table.DataTable({
-			responsive: true,
-			searchDelay: 500,
-			processing: true,
-			serverSide: true,
-			ajax: {
-				url: "/admin/load",
-				type: "POST",
-				data: {
-					type: 'transactions',
-					user_id: location.pathname.replace('/admin/users/edit/', '')
-				}
-			},
-			columns: [
-				{ data: "id", searchable: true },
-				{ data: "username", searchable: true,
-					render: function (data, type, row) {
-						return '<a href="/admin/users/edit/' + row.user_id + '" target="_blank">' + data + '</a>';
-					}
-				},
-				{ data: "action", searchable: true },
-				{ data: "amount", searchable: true },
-				{ data: "type", searchable: true, orderable: false, 
-					render: function(data, type, row) {
-						return `
-						<span class="kt-badge ${data == 'down' ? 'kt-badge--unified-danger' : 'kt-badge--unified-success'} kt-badge--inline kt-badge--pill">
-							${data}
-						</span>`
-					} 
 				},
 			],
 			"language": {
@@ -617,11 +499,6 @@ var KTDatatablesData = function() {
 				},
 				{ data: "sum", searchable: false },
 				{ data: "bonus", searchable: true, orderable: false },
-				{ data: "method", searchable: true, orderable: false,
-					render: function (data, type, row) {
-						return data == null ? 'Не распознан' : data
-					}
-				},
 				{ data: "created_at", searchable: true, orderable: true,
 					render: function (data, type, row) {
 						return getFormattedDate(new Date(data))
@@ -755,13 +632,11 @@ var KTDatatablesData = function() {
 			users();
 			bots();
 			promocodes();
-			ranks();
 			bonuses();
 			active_withdraws();
 			process_withdraws();
 			sended_withdraws();
 			deposits();
-			transactions_user();
 			initTable1();
 			initTable2();
 			initTable3();

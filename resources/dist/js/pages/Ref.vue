@@ -4,13 +4,14 @@
         <div class="content cards col-12 p-0" v-else>
             <div class="pt-4 pb-4 col-12">
                 <div class="ref container">
-                    <div class="blue ref-title">Получай <strong>{{ refReward }} ₽</strong> за каждого реферала</div>
-                    Как только ваш реферал 1 lvl получит одноразовый бонус, вы получите на реферальный баланс {{ refReward }} ₽<br />
+                    <div class="blue ref-title">Получай <strong>{{ refReward }} Р.</strong> за каждого реферала 1-го уровня!</div>
+                    Как только ваш реферал 1 lvl подпишется на группу VK и Telegram,<br />
+                    получит ежедневный бонус, вы получите на реферальный баланс {{ refReward }} Р.<br />
                     <br />
                     <h6>Играйте вместе с друзьями и зарабатывайте еще больше!</h6>
                     <label class="desc">
-                        Каждый раз, когда ваш реферал делает депозит, вы будете получать % от его пополнения. <br>
-                        Это правило также распространяется на рефералов ваших друзей, которых привели в игру вы
+                        Каждый раз, когда ваш приведенный друг по реферальной ссылке будет совершать депозит, вы будете получать дополнительный бонус на счет. Это правило также распространяется на рефералов ваших друзей, которых привели в
+                        игру вы.
                     </label>
                     <div>
                         <div class="col-5 p-0">
@@ -27,27 +28,6 @@
                                         Скопировать
                                     </div>
                                 </div>
-                            </div>
-                            <!-- QR Code -->
-                            <div class="qr-code-block mt-3">
-                                <h6>QR-код для приглашения:</h6>
-                                <div class="qr-code-wrapper">
-                                    <img 
-                                        :src="qrCodeUrl" 
-                                        alt="QR Code" 
-                                        class="qr-code-img"
-                                        v-if="link"
-                                    />
-                                </div>
-                                <small class="qr-hint">Отсканируйте для быстрого перехода</small>
-                                <button class="qr-download-btn" @click="downloadQR" v-if="link">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                                        <polyline points="7 10 12 15 17 10"/>
-                                        <line x1="12" y1="15" x2="12" y2="3"/>
-                                    </svg>
-                                    Скачать QR
-                                </button>
                             </div>
                         </div>
                         <div class="col-5 p-0">
@@ -82,7 +62,7 @@
                                     <td>1 уровень</td>
                                     <td>{{ data.lvl_1.count }}</td>
                                     <td class="text-success">{{ parseFloat(data.lvl_1.income).toFixed(2) }}</td>
-                                    <td>15%</td>
+                                    <td>10%</td>
                                 </tr>
                                 <tr>
                                     <td>2 уровень</td>
@@ -95,12 +75,6 @@
                                     <td>{{ data.lvl_3.count }}</td>
                                     <td class="text-success">{{ parseFloat(data.lvl_3.income).toFixed(2) }}</td>
                                     <td>2%</td>
-                                </tr>
-                                <tr class="all_">
-                                    <td>Всего:</td>
-                                    <td>{{ data.refAll }}</td>
-                                    <td class="text-success_">{{ parseFloat(data.incomeAll).toFixed(2) }} ₽</td>
-                                    <td></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -177,39 +151,10 @@ export default {
                 text: 'Сохранено в буфер обмена',
                 type: 'success'
             })
-        },
-        downloadQR() {
-            const downloadUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&format=png&data=${encodeURIComponent(this.link)}`;
-            fetch(downloadUrl)
-                .then(response => response.blob())
-                .then(blob => {
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'referral-qr-code.png';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    window.URL.revokeObjectURL(url);
-                    this.$root.$emit('noty', {
-                        title: 'Успешно',
-                        text: 'QR-код скачан',
-                        type: 'success'
-                    });
-                })
-                .catch(() => {
-                    window.open(downloadUrl, '_blank');
-                });
         }
     },
     mounted() {
         this.init()
-    },
-    computed: {
-        qrCodeUrl() {
-            if (!this.link) return '';
-            return `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(this.link)}`;
-        }
     }
 }
 </script>
@@ -251,58 +196,5 @@ export default {
     padding: 10px;
     text-align: center;
 }
-.text-success_ {
-    color: #28a745!important;
-}
-.all_ {
-    font-weight: 700;
-}
-/* QR Code styles */
-.qr-code-block {
-    text-align: center;
-    padding: 15px;
-    background: rgba(37, 97, 208, 0.05);
-    border-radius: 10px;
-    border: 1px solid rgba(37, 97, 208, 0.2);
-}
-.qr-code-wrapper {
-    display: inline-block;
-    padding: 10px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-.qr-code-img {
-    width: 150px;
-    height: 150px;
-    display: block;
-}
-.qr-hint {
-    display: block;
-    margin-top: 10px;
-    color: #6c757d;
-    font-size: 12px;
-}
-.qr-download-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 12px;
-    padding: 8px 16px;
-    background: linear-gradient(45deg, #2561d0, #1e4eff);
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-.qr-download-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(37, 97, 208, 0.3);
-}
-.qr-download-btn svg {
-    width: 16px;
-    height: 16px;
-}
+
 </style>

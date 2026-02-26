@@ -32,11 +32,6 @@
                             Раздача
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#site_slots" role="tab" aria-selected="true">
-                            Слоты
-                        </a>
-                    </li>
                 </ul>
             </div>
         </div>
@@ -47,7 +42,6 @@
                     @include('admin.settings.sections.payments')
                     @include('admin.settings.sections.bot')
                     @include('admin.settings.sections.bonus')
-                    @include('admin.settings.sections.slot')
                 </div>
             </div>
             <div class="kt-portlet__foot">

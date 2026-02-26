@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use App\BonusLevel;
 use App\Post;
 use App\User;
-use App\Transaction;
+use App\Action;
 use DB;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -24,6 +24,7 @@ class BonusController extends Controller
             ],
             'bonuses' => [
                 'daily' => $this->user->bonus_daily,
+                'hourly' => $this->user->bonus_hourly,
                 'one' => $this->user->bonus_use ? 86400 * 999999 : 0
             ],
             'onetime' => $this->config->onetime_bonus
@@ -32,7 +33,7 @@ class BonusController extends Controller
 
     public function take(Request $request)
     {
-        if(!in_array($request->type, ['daily', 'one'])) return;
+        if(!in_array($request->type, ['daily', 'hourly', 'one'])) return;
 
         if(!$this->isGroupMember()) {
             return [
@@ -75,6 +76,7 @@ class BonusController extends Controller
 
             $user = User::lockForUpdate()->where('id', $this->user->id)->first();
             $remaining = null;
+
             switch($request->type) {
                 case 'daily':
                     if($user->bonus_daily > time()) {
@@ -84,26 +86,41 @@ class BonusController extends Controller
                             'message' => 'Бонус можно получить через ' . $this->remainingTime($user->bonus_daily - time())
                         ];
                     }
-                    
+
                     $bonus = rand(
-                        $this->rankService->get()->min_bonus * 100, 
-                        $this->rankService->get()->max_bonus * 100
+                        $this->config->daily_bonus_min * 100,
+                        $this->config->daily_bonus_max * 100
                     ) / 100;
 
                     $user->balance += $bonus;
+                    $user->wager += $bonus * 3;
                     $user->bonus_daily = time() + 86400;
                     $user->save();
 
                     $remaining = $user->bonus_daily;
-
-                    Transaction::create([
-                        'user_id' => $this->user->id,
-                        'action'  => 'Получен ежедневный бонус',
-                        'amount'  => $bonus,
-                        'type'    => 'up'
-                    ]);
                 break;
-                
+
+                case 'hourly':
+                    if($user->bonus_hourly > time()) {
+                        DB::rollback();
+                        return [
+                            'error' => true,
+                            'message' => 'Бонус можно получить через ' . $this->remainingTime($user->bonus_hourly - time())
+                        ];
+                    }
+
+                    $bonus = rand(
+                        $this->config->hourly_bonus_min * 100,
+                        $this->config->hourly_bonus_max * 100
+                    ) / 100;
+
+                    $user->balance += $bonus;
+                    $user->bonus_hourly = time() + 3600;
+                    $user->save();
+
+                    $remaining = $user->bonus_hourly;
+                break;
+
                 case 'one':
                     if($user->bonus_use) {
                         DB::rollback();
@@ -118,13 +135,6 @@ class BonusController extends Controller
                     $user->balance += $bonus;
                     $user->bonus_use = 1;
                     $user->save();
-
-                    Transaction::create([
-                        'user_id' => $this->user->id,
-                        'action'  => 'Получен одноразовый бонус',
-                        'amount'  => $bonus,
-                        'type'    => 'up'
-                    ]);
                 break;
             }
 
@@ -142,7 +152,24 @@ class BonusController extends Controller
                     'level' => 1
                 ]);
             }
-            
+
+            if(!(\Cache::has('user.'.$this->user->id.'.historyBalance'))){ \Cache::put('user.'.$this->user->id.'.historyBalance', '[]'); }
+
+            $hist_balance =	array(
+                'user_id' => $this->user->id,
+                'type' => 'Бонус '.$request->type,
+                'balance_before' => round($user->balance - $bonus, 2),
+                'balance_after' => round($user->balance, 2),
+                'date' => date('d.m.Y H:i:s')
+            );
+
+            $cashe_hist_user = \Cache::get('user.'.$this->user->id.'.historyBalance');
+
+            $cashe_hist_user = json_decode($cashe_hist_user);
+            $cashe_hist_user[] = $hist_balance;
+            $cashe_hist_user = json_encode($cashe_hist_user);
+            \Cache::put('user.'.$this->user->id.'.historyBalance', $cashe_hist_user);
+
             DB::commit();
         } catch(\Exception $e) {
             DB::rollback();
@@ -175,10 +202,29 @@ class BonusController extends Controller
                 ];
             }
 
+            $bonus = $user->bonus_balance;
+
             $user->balance += $user->bonus_balance;
             $user->bonus_balance = 0;
             $user->save();
-            
+
+            if(!(\Cache::has('user.'.$this->user->id.'.historyBalance'))){ \Cache::put('user.'.$this->user->id.'.historyBalance', '[]'); }
+
+            $hist_balance =	array(
+                'user_id' => $this->user->id,
+                'type' => 'Перевод репостов',
+                'balance_before' => round($user->balance - $bonus, 2),
+                'balance_after' => round($user->balance, 2),
+                'date' => date('d.m.Y H:i:s')
+            );
+
+            $cashe_hist_user = \Cache::get('user.'.$this->user->id.'.historyBalance');
+
+            $cashe_hist_user = json_decode($cashe_hist_user);
+            $cashe_hist_user[] = $hist_balance;
+            $cashe_hist_user = json_encode($cashe_hist_user);
+            \Cache::put('user.'.$this->user->id.'.historyBalance', $cashe_hist_user);
+
             DB::commit();
         } catch(\Exception $e) {
             DB::rollback();
@@ -201,14 +247,14 @@ class BonusController extends Controller
                 'message' => 'Подпишитесь на группу VK'
             ];
         }
-        
+
         try {
             DB::beginTransaction();
 
             $user = User::lockForUpdate()->where('id', $this->user->id)->first();
             $level = $this->getLevel();
-            $newRepost = $this->countPosts(); 
-    
+            $newRepost = $this->countPosts();
+
             if(count($newRepost) == 0) {
                 return [
                     'error' => true,
@@ -219,7 +265,7 @@ class BonusController extends Controller
             foreach($newRepost as $id) {
                 Post::create(['owner_id' => $this->user->id, 'post_id' => $id]);
             }
-    
+
             $user->increment('bonus_balance', count($newRepost) * $level->reward);
             $user->increment('total_reposts', count($newRepost));
 
@@ -262,18 +308,18 @@ class BonusController extends Controller
 
         return BonusLevel::find($bonusId);
     }
-    
+
     private function getPosts($owner_id)
     {
         $data = [
             'owner_id'     => $owner_id,
-            'access_token' => $this->config->vk_service_token,
+            'access_token' => $this->config->vk_token,
             'count'        => 15,
             'v'            => '5.131'
         ];
 
         $posts = $this->curl('https://api.vk.com/method/wall.get?' . http_build_query($data));
-        
+
         if(isset($posts['error'])) {
             throw new HttpException(500, $posts['error']['error_msg']);
         }

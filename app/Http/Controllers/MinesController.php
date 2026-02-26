@@ -12,7 +12,7 @@ use App\User;
 use App\Mine;
 use App\Setting;
 use App\Profit;
-use App\Transaction;
+use App\Action;
 use Auth;
 use DB;
 
@@ -51,7 +51,7 @@ class MinesController extends Controller
         23 => [12.5,300],
         24 => [25]
     ];
-    
+
     public function init()
     {
         $game = Mine::where('user_id', $this->user->id)->where('status', 0)->first();
@@ -64,7 +64,7 @@ class MinesController extends Controller
         $totalWin = !$game->step
             ? 0
             : $game->amount * $this->coef[$game->bombs][$game->step - 1];
-        
+
         return [
             'bombs' => $game->bombs,
             'amount' => $game->amount,
@@ -99,7 +99,7 @@ class MinesController extends Controller
 
             $user = User::where('id', $this->user->id)->lockForUpdate()->first();
             $game = Mine::where('user_id', $this->user->id)->where('status', 0)->first();
-    
+
             if($game) {
                 DB::rollback();
                 return [
@@ -115,27 +115,25 @@ class MinesController extends Controller
                     'message' => 'Недостаточно средств'
                 ];
             }
-            
+
             $user->decrement('balance', $request->amount);
-            $user->decrement('wager', $request->amount);
-    
+
+            if($request->bombs < 6) {
+                $user->decrement('wager', ($request->amount / 100) * 10);
+            } else {
+                $user->decrement('wager', $request->amount);
+            }
+
             if($user->wager < 0) $user->update([
                 'wager' => 0
             ]);
 
-            Mine::sharedLock()->create([
+            Mine::create([
                 'user_id' => $user->id,
                 'amount'  => $request->amount,
                 'bombs'   => $request->bombs,
                 'grid'    => $this->generateGrid($request),
                 'status'  => 0
-            ]);
-
-            Transaction::create([
-                'user_id' => $this->user->id,
-                'action'  => 'Ставка в Mines',
-                'amount'  => $request->amount,
-                'type'    => 'down'
             ]);
 
             if(Mine::where('status', 0)->where('user_id', $user->id)->count() >= 2) {
@@ -145,7 +143,24 @@ class MinesController extends Controller
                     'message' => 'У вас есть активная игра'
                 ];
             }
-    
+
+            if(!(\Cache::has('user.'.$user->id.'.historyBalance'))){ \Cache::put('user.'.$user->id.'.historyBalance', '[]'); }
+
+            $hist_balance =	array(
+                'user_id' => $this->user->id,
+                'type' => 'Ставка в Mines',
+                'balance_before' => round($this->user->balance, 2),
+                'balance_after' => round($this->user->balance - $request->amount, 2),
+                'date' => date('d.m.Y H:i:s')
+            );
+
+            $cashe_hist_user = \Cache::get('user.'.$this->user->id.'.historyBalance');
+
+            $cashe_hist_user = json_decode($cashe_hist_user);
+            $cashe_hist_user[] = $hist_balance;
+            $cashe_hist_user = json_encode($cashe_hist_user);
+            \Cache::put('user.'.$this->user->id.'.historyBalance', $cashe_hist_user);
+
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -181,7 +196,7 @@ class MinesController extends Controller
                 ->where('status', 0)
                 ->sharedLock()
                 ->first();
-    
+
             if(!$game) {
                 DB::rollback();
                 return [
@@ -189,10 +204,10 @@ class MinesController extends Controller
                     'message' => 'У вас нет активной игры'
                 ];
             }
-    
+
             $isWin = false;
             $totalWin = 0;
-    
+
             $grid = json_decode($game->grid, true);
 
             if(in_array($request->path, $grid['click'])) {
@@ -202,15 +217,15 @@ class MinesController extends Controller
                     'message' => 'Вы уже нажимали на это поле'
                 ];
             }
-    
+
             $totalWin = $game->amount * $this->coef[$game->bombs][$game->step];
-            
+
             if(
                 $this->config->antiminus &&
-                $game->amount * $this->coef[$game->bombs][$game->step] - $game->amount > $this->profit->bank_mines && 
+                $game->amount * $this->coef[$game->bombs][$game->step] - $game->amount > $this->profit->bank_mines &&
                 !in_array($request->path, $grid['bombs']) &&
                 !$this->user->is_youtuber
-            ) 
+            )
             {
                 array_splice($grid['bombs'], -1, 1, $request->path);
 
@@ -233,7 +248,7 @@ class MinesController extends Controller
 
                 $game->update(['status' => 1]);
                 $this->user->decrement('mines', $game->amount);
-                
+
                 if(!$this->user->is_youtuber) {
                     $this->profit->increment('bank_mines', $game->amount * ((100 - $this->profit->comission) / 100));
                     $this->profit->increment('earn_mines', $game->amount * ($this->profit->comission) / 100);
@@ -245,7 +260,7 @@ class MinesController extends Controller
             if($isWin && !isset($this->coef[$game->bombs][$game->step])) {
                 $instWin = $this->take();
             }
-    
+
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -295,13 +310,6 @@ class MinesController extends Controller
         $user->increment('balance', $totalWin);
         $user->increment('mines', $totalWin - $game->amount);
 
-        Transaction::create([
-            'user_id' => $this->user->id,
-            'action'  => 'Выигрыш в Mines',
-            'amount'  => $totalWin,
-            'type'    => 'up'
-        ]);
-
         DB::commit();
 
         $grid = json_decode($game->grid, true);
@@ -314,10 +322,27 @@ class MinesController extends Controller
             'coeff' => round($totalWin / $game->amount, 2),
             'result' => $totalWin
         ]));
-        
+
         if(!$user->is_youtuber) {
             $this->profit->decrement('bank_mines', $totalWin - $game->amount);
         }
+
+        if(!(\Cache::has('user.'.$user->id.'.historyBalance'))){ \Cache::put('user.'.$user->id.'.historyBalance', '[]'); }
+
+        $hist_balance =	array(
+			'user_id' => $user->id,
+			'type' => 'Выигрыш в Mines',
+			'balance_before' => round($this->user->balance, 2),
+			'balance_after' => round($this->user->balance + $totalWin, 2),
+			'date' => date('d.m.Y H:i:s')
+		);
+
+		$cashe_hist_user = \Cache::get('user.'.$user->id.'.historyBalance');
+
+		$cashe_hist_user = json_decode($cashe_hist_user);
+		$cashe_hist_user[] = $hist_balance;
+		$cashe_hist_user = json_encode($cashe_hist_user);
+		\Cache::put('user.'.$user->id.'.historyBalance', $cashe_hist_user);
 
         return [
             'total' => $totalWin,

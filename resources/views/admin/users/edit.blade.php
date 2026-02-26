@@ -1,6 +1,7 @@
 @extends('admin/layout')
 
 @section('content')
+<script src="/dash/js/dtables.js?v=1" type="text/javascript"></script>
 <div class="kt-subheader kt-grid__item" id="kt_subheader">
     <div class="kt-subheader__main">
         <h3 class="kt-subheader__title">Пользователи</h3>
@@ -27,6 +28,11 @@
                             Роли
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#userLogs" role="tab" aria-selected="true">
+                            Логи
+                        </a>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -43,6 +49,10 @@
                                 <div class="col-lg-4">
                                     <label>Баланс (₽):</label>
                                     <input type="text" autocomplete="off" class="form-control" placeholder="" value="{{ $user->balance }}" name="balance" required />
+                                </div>
+                                <div class="col-lg-4">
+                                    <label>TG ID:</label>
+                                    <input type="text" autocomplete="off" disabled class="form-control" placeholder="" value="{{ $user->tg_id }}" name="balance" required />
                                 </div>
                                 <div class="col-lg-4">
                                     <label>Заблокирован?</label>
@@ -84,13 +94,21 @@
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <div class="col-lg-4">
+                                <div class="col-lg-3">
                                     <label>IP: <span style="cursor: pointer;" class="kt-font-primary" onclick="getCountry('{{ $user->used_ip }}', this)">Узнать город</span></label>
                                     <input type="text" autocomplete="off" class="form-control" placeholder="" value="{{ $user->used_ip }}" disabled />
                                 </div>
-                                <div class="col-lg-4">
+                                <div class="col-lg-3">
                                     <label>IP при регистрации: <span style="cursor: pointer;" class="kt-font-primary" onclick="getCountry('{{ $user->created_ip }}', this)">Узнать город</span></label>
                                     <input type="text" autocomplete="off" class="form-control" placeholder="" value="{{ $user->created_ip }}" disabled />
+                                </div>
+                                <div class="col-lg-3">
+                                    <label>Видеокарта:</label>
+                                    <input type="text" autocomplete="off" class="form-control" placeholder="" value="{{ $user->videocard }}" disabled />
+                                </div>
+                                <div class="col-lg-3">
+                                    <label>Уникальный отпечаток:</label>
+                                    <input type="text" autocomplete="off" class="form-control" placeholder="" value="{{ $user->fingerprint }}" disabled />
                                 </div>
                             </div>
                         </div>
@@ -155,30 +173,20 @@
                                         disabled
                                     />
                                 </div>
-                            </div>
-                            <div class="form-group row">
-                                @php
-                                    $refs_id = [];
-                                    $refs = \App\User::where('referral_use', $user->id)->get();
-
-                                    foreach($refs as $ref) {
-                                        $refs_id[] = $ref->id;
-                                    }
-
-                                    $paymentSum = \App\Payment::whereIn('user_id', $refs_id)->where('status', 1)->sum('sum');
-                                @endphp
-                                <div class="col-lg-3">
-                                    <label>Рефералы пополнили:</label>
+                                <div class="col-lg-4">
+                                    <label>Профит ALL IN:</label>
                                     <input
                                         type="text"
                                         autocomplete="off"
                                         class="form-control"
                                         placeholder=""
-                                        value="{{ $paymentSum }} р."
+                                        value="{{ number_format($user->allingame, 2, '.', '') }}"
                                         disabled
                                     />
                                 </div>
-                                <div class="col-lg-3">
+                            </div>
+                            <div class="form-group row">
+                                <div class="col-lg-4">
                                     <label>Заработал на реф.системе:</label>
                                     <input
                                         type="text"
@@ -189,7 +197,7 @@
                                         disabled
                                     />
                                 </div>
-                                <div class="col-lg-3">
+                                <div class="col-lg-4">
                                     <label>Пополнил:</label>
                                     <input
                                         type="text"
@@ -200,7 +208,7 @@
                                         disabled
                                     />
                                 </div>
-                                <div class="col-lg-3">
+                                <div class="col-lg-4">
                                     <label>Вывел:</label>
                                     <input
                                         type="text"
@@ -208,90 +216,6 @@
                                         class="form-control"
                                         placeholder=""
                                         value="{{ round(App\Withdraw::query()->where([['user_id', $user->id], ['status', 1]])->sum('sum'), 2) }} р."
-                                        disabled
-                                    />
-                                </div>
-                            </div>
-                            @php
-                            $referral_lvl_1_list = \App\User::where('referral_use', $user->id)
-                                ->select('id')
-                                ->get();
-                            
-                            $referral_lvl_2_list = \App\User::whereIn('referral_use', $referral_lvl_1_list)
-                                ->select('id')
-                                ->get();
-
-                            $referral_lvl_3_list = \App\User::whereIn('referral_use', $referral_lvl_2_list)
-                                ->select('id')
-                                ->get();
-                            @endphp
-                            <hr>
-                            <div class="form-group row">
-                                <div class="col-lg-4">
-                                    <label>Уровень 1 (Р):</label>
-                                    <input
-                                        type="text"
-                                        autocomplete="off"
-                                        class="form-control"
-                                        placeholder=""
-                                        value="{{ \App\ReferralProfit::whereIn('from_id', $referral_lvl_1_list)->where('level', 1)->sum('amount') }} р."
-                                        disabled
-                                    />
-                                </div>
-                                <div class="col-lg-4">
-                                    <label>Уровень 2 (Р):</label>
-                                    <input
-                                        type="text"
-                                        autocomplete="off"
-                                        class="form-control"
-                                        placeholder=""
-                                        value="{{ \App\ReferralProfit::whereIn('from_id', $referral_lvl_2_list)->where('level', 2)->sum('amount') }} р."
-                                        disabled
-                                    />
-                                </div>
-                                <div class="col-lg-4">
-                                    <label>Уровень 3 (Р):</label>
-                                    <input
-                                        type="text"
-                                        autocomplete="off"
-                                        class="form-control"
-                                        placeholder=""
-                                        value="{{ \App\ReferralProfit::whereIn('from_id', $referral_lvl_3_list)->where('level', 3)->sum('amount') }} р."
-                                        disabled
-                                    />
-                                </div>
-                            </div>
-                            <div class="form-group row">
-                                <div class="col-lg-4">
-                                    <label>Уровень 1 кол-во:</label>
-                                    <input
-                                        type="text"
-                                        autocomplete="off"
-                                        class="form-control"
-                                        placeholder=""
-                                        value="{{ count($referral_lvl_1_list) }} чел"
-                                        disabled
-                                    />
-                                </div>
-                                <div class="col-lg-4">
-                                    <label>Уровень 2 кол-во:</label>
-                                    <input
-                                        type="text"
-                                        autocomplete="off"
-                                        class="form-control"
-                                        placeholder=""
-                                        value="{{ count($referral_lvl_2_list) }} чел"
-                                        disabled
-                                    />
-                                </div>
-                                <div class="col-lg-4">
-                                    <label>Уровень 3 кол-во:</label>
-                                    <input
-                                        type="text"
-                                        autocomplete="off"
-                                        class="form-control"
-                                        placeholder=""
-                                        value="{{ count($referral_lvl_3_list) }} чел"
                                         disabled
                                     />
                                 </div>
@@ -323,15 +247,32 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="form-group row">
-                                <div class="col-lg-4">
-                                    <label>Менеджер?</label>
-                                    <select class="form-control" name="is_manager">
-                                        <option value="1" @if($user->is_manager == 1) selected @endif>Да</option>
-                                        <option value="0" @if($user->is_manager == 0) selected @endif>Нет</option>
-                                    </select>
-                                </div>
-                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="userLogs" role="tabpanel">
+                        <div class="kt-section">
+                            <table class="table table-striped- table-bordered table-hover table-checkable" id="logs">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Дата</th>
+                                        <th scope="col">Тип</th>
+                                        <th scope="col">Баланс до</th>
+                                        <th scope="col">Баланс после</th>
+                                        <th scope="col">Изменение баланса</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($logs as $h)
+                                    <tr>
+                                        <td>{{date('d.m.y в H:i:s', strtotime($h->date))}}</td>
+                                        <td>{{$h->type}}</td>
+                                        <td>{{number_format($h->balance_before, 2, ',', ' ')}}</td>
+                                        <td>{{number_format($h->balance_after, 2, ',', ' ')}}</td>
+                                        <td>{{number_format(($h->balance_after - $h->balance_before), 2, ',', ' ')}}</td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -348,22 +289,8 @@
                 </div>
             </div>
         </form>
-        <div class="kt-portlet__body">
-            <table class="table table-striped- table-bordered table-hover table-checkable" id="transactions">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Пользователь</th>
-                        <th>Действие</th>
-                        <td>Сумма</td>
-                        <th>Тип</th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
     </div>
 </div>
-<script src="/dash/js/dtables.js?v={{time()}}" type="text/javascript"></script>
 <style>
     @media(max-width: 570px) {
         .ml-5.fake {
@@ -381,6 +308,9 @@
         }
     }
 </style>
+<script>
+    $("#logs").DataTable();
+</script>
 <script>
     function getRegDate(id) {
         $('#vkDate').html('...');

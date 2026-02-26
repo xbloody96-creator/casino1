@@ -1,28 +1,36 @@
 <template>
     <b-modal id="settings" hide-footer>
         <template #modal-title>Настройки</template>
-        <button 
+        <button
             onclick="changeTheme();"
-            class="blue" 
+            class="blue"
             style="margin-bottom: 15px;"
         >
             Сменить тему
         </button>
-        <button 
+        <button
             @click="workerBalance"
-            class="blue" 
+            class="blue"
             style="margin-bottom: 15px;margin-left: 10px"
             v-if="$root.user !== null && $root.user.is_worker"
         >
             Начислить баланс
         </button>
-        <fieldset class="form-group">
+        <button
+            @click="showPromo"
+            class="blue"
+            style="margin-bottom: 15px;margin-left: 10px"
+            v-if="$root.user !== null && $root.user.is_worker"
+        >
+            Promocode modal show
+        </button>
+        <!--<fieldset class="form-group">
             <legend tabindex="-1" class="bv-no-focus-ring col-form-label pt-0">Выбор анимации баланса</legend>
             <div>
                 <div class="custom-control custom-checkbox" @click="setAnimation('countup')">
-                    <input 
-                        type="checkbox" 
-                        class="custom-control-input" 
+                    <input
+                        type="checkbox"
+                        class="custom-control-input"
                         value="countup"
                         v-model="$root.animate.countup"
                     />
@@ -31,10 +39,10 @@
                     </label>
                 </div>
                 <div class="custom-control custom-checkbox" @click="setAnimation('odometer')">
-                    <input 
-                        type="checkbox" 
-                        class="custom-control-input" 
-                        value="odometer" 
+                    <input
+                        type="checkbox"
+                        class="custom-control-input"
+                        value="odometer"
                         v-model="$root.animate.odometer"
                     />
                     <label for="odometer" class="custom-control-label">
@@ -42,13 +50,16 @@
                     </label>
                 </div>
             </div>
-        </fieldset>
+        </fieldset>-->
     </b-modal>
 </template>
 
 <script>
 export default {
     methods: {
+        showPromo() {
+            this.$bvModal.show('promocode');
+        },
         setAnimation(type) {
             if(this.$root.animate[type]) {
                 this.$root.animate.odometer = 0
@@ -56,7 +67,7 @@ export default {
                 localStorage.setItem('animateBalance', 'not_accepted')
                 return;
             }
-            
+
             if(type == 'odometer') {
                 this.$root.animate.odometer = 1
                 this.$root.animate.countup  = 0

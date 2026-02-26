@@ -3,7 +3,7 @@ const fs     = require('fs')
 const config = require('../config')
 
 const getOptions = () => {
-    return config.https 
+    return config.https
         ? {
             key: fs.readFileSync(config.ssl.key, 'utf8'),
             cert: fs.readFileSync(config.ssl.cert, 'utf8')
@@ -13,7 +13,7 @@ const getOptions = () => {
 
 const options = getOptions()
 
-const server = require(config.https ? 'https' : 'http').createServer(options, app) 
+const server = require(config.https ? 'https' : 'http').createServer(options, app)
 const io     = require('socket.io')(server)
 const port   = 8443;
 

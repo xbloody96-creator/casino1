@@ -4,13 +4,23 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\User;
-use App\Payment;
-use App\Withdraw;
+use App\Action;
 use App\ReferralProfit;
 use Illuminate\Http\Request;
+use Request as Req;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class UsersController extends Controller
 {
+    public function paginate($items, $perPage = 5, $page = null, $options = [])
+    {
+        $page = $page ?: (Paginator::resolveCurrentPage() ?: 1);
+        $items = $items instanceof Collection ? $items : Collection::make($items);
+        return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
+    }
+
     public function index()
     {
         return view('admin.users.index');
@@ -22,8 +32,17 @@ class UsersController extends Controller
         if (!$user) {
             return redirect()->back()->with('error', 'Пользователь не найден!');
         }
-        
-        return view('admin.users.edit', compact('user'));
+        //$logs = Action::where('user_id', $user->id)->get();
+
+        $cashe_hist_user = \Cache::get('user.'.$id.'.historyBalance') ?? '[]';
+        $cashe_hist_user = json_decode($cashe_hist_user);
+        if(count($cashe_hist_user) > 0){
+            $cashe_hist_user = array_reverse($cashe_hist_user);
+        }
+            
+
+        $logs = $cashe_hist_user;
+        return view('admin.users.edit', compact('user', 'refs', 'mults', 'logs'));
     }
 
     public function editPost($id, Request $r)
@@ -59,16 +78,12 @@ class UsersController extends Controller
         $multi = User::query()
             ->orWhere('used_ip', $user->used_ip)
             ->orWhere('created_ip', $user->created_ip)
+            ->orWhere('fingerprint', $user->fingerprint)
             ->get();
-
-        $deposit = Payment::where('user_id', $user->id)->where('status', 1)->sum('sum');
-        $withdraw = Withdraw::where('user_id', $user->id)->where('status', 1)->sum('sum');
 
         return [
             'user' => $user,
-            'list' => collect($multi)->where('id', '!=', $user->id)->values(),
-            'deposit' => $deposit,
-            'withdraw' => $withdraw
+            'list' => collect($multi)->where('id', '!=', $user->id)->values()
         ];
     }
 

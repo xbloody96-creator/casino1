@@ -24,8 +24,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // Проверка TON платежей каждую минуту
-        $schedule->command('ton:check')->everyMinute()->withoutOverlapping();
+        // $schedule->command('inspire')->hourly();
     }
 
     /**

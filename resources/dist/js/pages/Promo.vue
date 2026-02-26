@@ -11,24 +11,24 @@
                                     <div class="desc">
                                         <div>Выполните условия</div>
                                         <div class="mt-3">
-                                            <img src="/assets/image/vk.svg" width="23px" /> 
+                                            <img src="/assets/image/vk.svg" width="23px" />
                                             <span class="ml-1">Подписка на <a target="_blank" :href="$root.config.vk_url">группу ВКонтакте</a></span>
                                         </div>
                                         <div class="mt-2">
-                                            <img src="/assets/image/tg.svg" width="23px" /> 
+                                            <img src="/assets/image/tg.svg" width="23px" />
                                             <span class="ml-1">Подпишитесь на наш <a target="_blank" :href="$root.config.tg_channel">TG Канал</a></span>
                                         </div>
                                         <div class="mt-2">
-                                            <img src="/assets/image/success.svg" width="23px" /> 
+                                            <img src="/assets/image/success.svg" width="23px" />
                                             <span class="ml-1">Отыгрыш от 100</span>
                                         </div>
                                     </div>
-                                    <input 
-                                        type="text" 
-                                        placeholder="Введите промокод" 
-                                        class="form-control form promo mt-4" 
+                                    <input
+                                        type="text"
+                                        placeholder="Введите промокод"
+                                        class="form-control form promo mt-4"
                                         v-model="promocode"
-                                    /> 
+                                    />
                                     <button class="blue mt-2 col-12" @click="activate">Активировать</button>
                                     <a :href="$root.config.tg_channel" target="_blank" class="btn mt-2 sends">Подписаться на рассылку промокодов</a>
                                 </div>
@@ -46,35 +46,35 @@
                                             <img src="/assets/image/vk.svg" width="23px" /> <span class="ml-1">Подписка на <a target="_blank" :href="$root.config.vk_url">группу ВКонтакте</a></span>
                                         </div>
                                         <div class="mt-2">
-                                            <img src="/assets/image/tg.svg" width="23px" /> 
+                                            <img src="/assets/image/tg.svg" width="23px" />
                                             <span class="ml-1">Подпишитесь на наш <a target="_blank" :href="$root.config.tg_channel">TG Канал</a></span>
                                         </div>
                                         <div class="mt-2"><img src="/assets/image/success.svg" width="23px" /> <span class="ml-1">Совершить депозитов на сумму от 1000</span></div>
                                     </div>
-                                    <input 
-                                        type="text" 
-                                        placeholder="Название промокода" 
-                                        class="form-control form promo mt-4" 
+                                    <input
+                                        type="text"
+                                        placeholder="Название промокода"
+                                        class="form-control form promo mt-4"
                                         v-model="create.code"
                                     />
                                     <div class="rows">
-                                        <input 
-                                            type="number" 
-                                            placeholder="Количество активаций" 
+                                        <input
+                                            type="number"
+                                            placeholder="Количество активаций"
                                             :disabled="create.code == ''"
-                                            class="form-control form mt-2 promo" 
+                                            class="form-control form mt-2 promo"
                                             v-model="create.activation"
                                         />
-                                        <input 
-                                            type="number" 
-                                            placeholder="Награда" 
+                                        <input
+                                            type="number"
+                                            placeholder="Награда"
                                             :disabled="create.activation == ''"
-                                            class="form-control form mt-2 promo ml-2" 
+                                            class="form-control form mt-2 promo ml-2"
                                             v-model="create.sum"
                                         />
                                     </div>
-                                    <button 
-                                        class="blue mt-2 col-12" 
+                                    <button
+                                        class="blue mt-2 col-12"
                                         @click="createPromo"
                                     >
                                         Создать
@@ -86,14 +86,20 @@
                 </div>
             </div>
         </div>
+        <ConnectTG />
     </div>
 </template>
 
 <script>
+import ConnectTG from '../components/modals/ConnectTG'
 export default {
+    components: {
+        ConnectTG
+    },
     data() {
         return {
             promocode: null,
+            promocoder: null,
             create: {
                 code: '',
                 activation: '',
@@ -103,6 +109,9 @@ export default {
         }
     },
     methods: {
+        clearInput() {
+            this.promocode = '';
+        },
         createPromo() {
             if(this.create.code == '' || this.create.activation == '' || this.create.sum == '') {
                 return this.$root.$emit('noty', {
@@ -128,7 +137,7 @@ export default {
                     })
                 }
 
-                this.promocode = ''
+                this.clearInput()
                 this.$root.user.balance = data.balance
 
                 this.$root.$emit('noty', {
@@ -146,11 +155,14 @@ export default {
                     type: 'error'
                 })
             }
+            this.promocoder = this.promocode
+            this.promocode = ''
             this.$root.axios.post('/promo/activate', {
-                code: this.promocode,
+                code: this.promocoder,
             })
             .then(response => {
                 const {data} = response
+                if(data.showModal) this.$bvModal.show('connectTg')
 
                 if(data.error) {
                     return this.$root.$emit('noty', {

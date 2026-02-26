@@ -12,13 +12,13 @@ use App\User;
 use App\Game;
 use App\Setting;
 use App\Profit;
-use App\Transaction;
+use App\Action;
 use Auth;
 use DB;
 
 class DiceController extends Controller
 {
-    public function bet(Request $request) {
+    public function bet(Request $request) : array {
         $validator = Validator::make($request->all(), [
             'amount' => 'required|numeric|min:1|max:1000000',
             'chance' => 'required|numeric|min:1|max:95',
@@ -39,10 +39,6 @@ class DiceController extends Controller
         $chance = $request->chance;
         $type = $request->type;
 
-        $this->user = User::where('id', $this->user->id)
-            ->lockForUpdate()
-            ->first();
-
         if($request->amount > $this->user->balance) {
             return [
                 'error' => true,
@@ -59,17 +55,17 @@ class DiceController extends Controller
 
         DB::beginTransaction();
 
-        $this->user->decrement('balance', $bet);
-        $this->user->decrement('dice', $bet);
-        //$this->user->increment('bets', $bet);
+        $this->user = User::where('id', $this->user->id)
+            ->lockForUpdate()
+            ->first();
 
-        if($chance <= 70) {
-            $this->user->decrement('wager', $bet);
-            
-            if($this->user->wager < 0) $this->user->update([
-                'wager' => 0
-            ]);
-        }
+        $this->user->decrement('balance', $bet);
+        $this->user->decrement('wager', $bet / 100 * 10);
+        $this->user->decrement('dice', $bet);
+
+        if($this->user->wager < 0) $this->user->update([
+            'wager' => 0
+        ]);
 
         $random = rand(0, 999999);
 
@@ -127,14 +123,6 @@ class DiceController extends Controller
                     'bank_dice' => $profit->bank_dice - ($win - $bet),
                 ]);
             }
-
-            Transaction::create([
-                'user_id' => $this->user->id,
-                'action'  => 'Выигрыш в Dice',
-                'amount'  => $win,
-                'type'    => 'up'
-            ]);
-
         } else {
             if(!$this->user->is_youtuber) {
                 $profit->update([
@@ -142,13 +130,6 @@ class DiceController extends Controller
                     'earn_dice' => $profit->earn_dice + ($bet / 100) * $profit->comission
                 ]);
             }
-
-            Transaction::create([
-                'user_id' => $this->user->id,
-                'action'  => 'Проигрыш в Dice',
-                'amount'  => $bet,
-                'type'    => 'down'
-            ]);
         }
 
         $game = Game::create([
@@ -163,9 +144,6 @@ class DiceController extends Controller
 
         DB::commit();
 
-        // обновляем ранг
-        //$this->rankService->update($this->user);
-
         if($isWin) {
             Redis::publish('newGame', json_encode([
                 'id' => $game->id,
@@ -173,9 +151,26 @@ class DiceController extends Controller
                 'username' => $this->user->username,
                 'amount' => $bet,
                 'coeff' => round($win / $bet, 2),
-                'result' => $isWin ? $win : 0,
+                'result' => $isWin ? $win : 0
             ]));
         }
+
+        if(!(\Cache::has('user.'.$this->user->id.'.historyBalance'))){ \Cache::put('user.'.$this->user->id.'.historyBalance', '[]'); }
+
+        $hist_balance =	array(
+			'user_id' => $this->user->id,
+			'type' => 'Ставка в Dice',
+			'balance_before' => round($isWin ? $this->user->balance - ($win - $bet) : $this->user->balance + $bet, 2),
+			'balance_after' => round($this->user->balance, 2),
+			'date' => date('d.m.Y H:i:s')
+		);
+
+		$cashe_hist_user = \Cache::get('user.'.$this->user->id.'.historyBalance');
+
+		$cashe_hist_user = json_decode($cashe_hist_user);
+		$cashe_hist_user[] = $hist_balance;
+		$cashe_hist_user = json_encode($cashe_hist_user);
+		\Cache::put('user.'.$this->user->id.'.historyBalance', $cashe_hist_user);
 
         return [
             'status' => $isWin,

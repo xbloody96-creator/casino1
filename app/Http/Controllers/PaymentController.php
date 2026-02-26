@@ -10,9 +10,7 @@ use App\Setting;
 use App\ReferralProfit;
 use App\Promocode;
 use App\PromocodeActivation;
-use App\Transaction;
-use App\Http\Controllers\TelegramController;
-
+use App\Action;
 use DB;
 
 class PaymentController extends Controller
@@ -47,22 +45,20 @@ class PaymentController extends Controller
                     ];
                 }
 
-                $merchantId = env('FREEKASSA_MERCHANT_ID', $this->config->kassa_id);
-                $secret1 = env('FREEKASSA_SECRET_1', $this->config->kassa_secret1);
-                
-                $sign = md5($merchantId.':'.$payment->sum.':'.$secret1.':RUB:'.$payment->id);
-        
+                $sign = md5($this->config->kassa_id.':'.$payment->sum.':'.$this->config->kassa_secret1.':RUB:'.$payment->id);
+
                 $data = [
-                    'm'        => $merchantId,
+                    'm'        => $this->config->kassa_id,
                     'oa'       => $payment->sum,
                     'o'        => $payment->id,
                     'currency' => 'RUB',
-                    's'        => $sign
+                    's'        => $sign,
+                    'i' => 1
                 ];
-        
+
                 $url = "https://pay.freekassa.ru/?".http_build_query($data);
             break;
-            case 'sbp':
+            case 'aaio_qiwi':
                 $payment = (object) $this->createOrder($request);
 
                 if($payment->error) {
@@ -72,20 +68,27 @@ class PaymentController extends Controller
                     ];
                 }
 
-                $rubpayProjectId = env('RUBPAY_PROJECT_ID', 1187);
-                $rubpaySecret = env('RUBPAY_SECRET', '16b5cadcc140d5fcd5d5bcaec59ef8c1');
-                
-                $data = [
-                    'project_id'     => $rubpayProjectId,
-                    'amount'         => $payment->sum,
-                    'order_id'       => $payment->id,
-                    'sign'           => md5($rubpaySecret . $rubpayProjectId . $payment->id . $payment->sum . "1" . $rubpaySecret),
-                    'payment_method' => 7
-                ];
-        
-                $url = "https://rubpay.io/pay/create?".http_build_query($data);
-            break;
-            case 'qiwi':
+                $a_merchant_id = 'f1c70b1c-2493-4511-bbdb-11c29181bb9e'; // ID Вашего магазина
+                $a_amount = $payment->sum; // Сумма к оплате
+                $a_currency = 'RUB'; // Валюта заказа
+                $a_secret = 'd48723a9662bb8961f127feb175d4b4c'; // Секретный ключ №1
+                $a_order_id = $payment->id; // Идентификатор заказа в Вашей системе
+                $a_sign = hash('sha256', implode(':', [$a_merchant_id, $a_amount, $a_currency, $a_secret, $a_order_id]));
+                $a_desc = 'Пополнение баланса'; // Описание заказа
+                $a_lang = 'ru'; // Язык формы
+
+                $url = 'https://aaio.io/merchant/pay?' . http_build_query([
+                        'merchant_id' => $a_merchant_id,
+                        'amount' => $a_amount,
+                        'currency' => $a_currency,
+                        'order_id' => $a_order_id,
+                        'sign' => $a_sign,
+                        'desc' => $a_desc,
+                        'lang' => $a_lang,
+                        'method' => 'qiwi'
+                    ]);
+                break;
+            case 'aaio_card':
                 $payment = (object) $this->createOrder($request);
 
                 if($payment->error) {
@@ -95,20 +98,27 @@ class PaymentController extends Controller
                     ];
                 }
 
-                $rubpayProjectId = env('RUBPAY_PROJECT_ID', 1187);
-                $rubpaySecret = env('RUBPAY_SECRET', '16b5cadcc140d5fcd5d5bcaec59ef8c1');
+                $a_merchant_id = 'f1c70b1c-2493-4511-bbdb-11c29181bb9e'; // ID Вашего магазина
+                $a_amount = $payment->sum; // Сумма к оплате
+                $a_currency = 'RUB'; // Валюта заказа
+                $a_secret = 'd48723a9662bb8961f127feb175d4b4c'; // Секретный ключ №1
+                $a_order_id = $payment->id; // Идентификатор заказа в Вашей системе
+                $a_sign = hash('sha256', implode(':', [$a_merchant_id, $a_amount, $a_currency, $a_secret, $a_order_id]));
+                $a_desc = 'Пополнение баланса'; // Описание заказа
+                $a_lang = 'ru'; // Язык формы
 
-                $data = [
-                    'project_id'     => $rubpayProjectId,
-                    'amount'         => $payment->sum,
-                    'order_id'       => $payment->id,
-                    'sign'           => md5($rubpaySecret . $rubpayProjectId . $payment->id . $payment->sum . "1" . $rubpaySecret),
-                    'payment_method' => 1
-                ];
-        
-                $url = "https://rubpay.io/pay/create?".http_build_query($data);
-            break;
-            case 'card':
+                $url = 'https://aaio.io/merchant/pay?' . http_build_query([
+                        'merchant_id' => $a_merchant_id,
+                        'amount' => $a_amount,
+                        'currency' => $a_currency,
+                        'order_id' => $a_order_id,
+                        'sign' => $a_sign,
+                        'desc' => $a_desc,
+                        'lang' => $a_lang,
+                        'method' => 'cards_ru'
+                    ]);
+                break;
+            case 'aaio_sbp':
                 $payment = (object) $this->createOrder($request);
 
                 if($payment->error) {
@@ -118,38 +128,86 @@ class PaymentController extends Controller
                     ];
                 }
 
-                $rukassaShopId = env('RUKASSA_SHOP_ID', 1049);
-                $rukassaToken = env('RUKASSA_TOKEN', '8cf310cb702a9ee642e626be9f5243a0');
-                
-                $data = [
-                    'shop_id'       => $rukassaShopId,
-                    'token'         => $rukassaToken,
-                    'order_id'      => $payment->id,
-                    'amount'        => $payment->sum,
-                    'method'        => 'sbp',
-                ];
+                $a_merchant_id = 'f1c70b1c-2493-4511-bbdb-11c29181bb9e'; // ID Вашего магазина
+                $a_amount = $payment->sum; // Сумма к оплате
+                $a_currency = 'RUB'; // Валюта заказа
+                $a_secret = 'd48723a9662bb8961f127feb175d4b4c'; // Секретный ключ №1
+                $a_order_id = $payment->id; // Идентификатор заказа в Вашей системе
+                $a_sign = hash('sha256', implode(':', [$a_merchant_id, $a_amount, $a_currency, $a_secret, $a_order_id]));
+                $a_desc = 'Пополнение баланса'; // Описание заказа
+                $a_lang = 'ru'; // Язык формы
 
-                $curl = curl_init();
+                $url = 'https://aaio.io/merchant/pay?' . http_build_query([
+                        'merchant_id' => $a_merchant_id,
+                        'amount' => $a_amount,
+                        'currency' => $a_currency,
+                        'order_id' => $a_order_id,
+                        'sign' => $a_sign,
+                        'desc' => $a_desc,
+                        'lang' => $a_lang,
+                        'method' => 'sbp'
+                    ]);
+                break;
+            case 'aaio_ym':
+                $payment = (object) $this->createOrder($request);
 
-                curl_setopt($curl, CURLOPT_URL, "https://lk.rukassa.pro/api/v1/create");
-                curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($curl, CURLOPT_POST, true);
-                curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
-                $response = curl_exec($curl);
-                curl_close($curl);
-                $result = json_decode($response, true);
+                if($payment->error) {
+                    return [
+                        'error' => true,
+                        'message' => $payment->message
+                    ];
+                }
 
-                  curl_setopt($curl, CURLOPT_URL, $result['url'].'&json');
-                  curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-                  curl_setopt($curl, CURLOPT_POST, true);
-                  curl_setopt($curl, CURLOPT_ENCODING, true);
+                $a_merchant_id = 'f1c70b1c-2493-4511-bbdb-11c29181bb9e'; // ID Вашего магазина
+                $a_amount = $payment->sum; // Сумма к оплате
+                $a_currency = 'RUB'; // Валюта заказа
+                $a_secret = 'd48723a9662bb8961f127feb175d4b4c'; // Секретный ключ №1
+                $a_order_id = $payment->id; // Идентификатор заказа в Вашей системе
+                $a_sign = hash('sha256', implode(':', [$a_merchant_id, $a_amount, $a_currency, $a_secret, $a_order_id]));
+                $a_desc = 'Пополнение баланса'; // Описание заказа
+                $a_lang = 'ru'; // Язык формы
 
-                  $response = curl_exec($curl);
-                  curl_close($curl);
+                $url = 'https://aaio.io/merchant/pay?' . http_build_query([
+                        'merchant_id' => $a_merchant_id,
+                        'amount' => $a_amount,
+                        'currency' => $a_currency,
+                        'order_id' => $a_order_id,
+                        'sign' => $a_sign,
+                        'desc' => $a_desc,
+                        'lang' => $a_lang,
+                        'method' => 'yoomoney'
+                    ]);
+                break;
+            case 'aaio_usdt':
+                $payment = (object) $this->createOrder($request);
 
-                  $result = json_decode($response, true);
-                dd($result);
-            break;
+                if($payment->error) {
+                    return [
+                        'error' => true,
+                        'message' => $payment->message
+                    ];
+                }
+
+                $a_merchant_id = 'f1c70b1c-2493-4511-bbdb-11c29181bb9e'; // ID Вашего магазина
+                $a_amount = $payment->sum; // Сумма к оплате
+                $a_currency = 'RUB'; // Валюта заказа
+                $a_secret = 'd48723a9662bb8961f127feb175d4b4c'; // Секретный ключ №1
+                $a_order_id = $payment->id; // Идентификатор заказа в Вашей системе
+                $a_sign = hash('sha256', implode(':', [$a_merchant_id, $a_amount, $a_currency, $a_secret, $a_order_id]));
+                $a_desc = 'Пополнение баланса'; // Описание заказа
+                $a_lang = 'ru'; // Язык формы
+
+                $url = 'https://aaio.io/merchant/pay?' . http_build_query([
+                        'merchant_id' => $a_merchant_id,
+                        'amount' => $a_amount,
+                        'currency' => $a_currency,
+                        'order_id' => $a_order_id,
+                        'sign' => $a_sign,
+                        'desc' => $a_desc,
+                        'lang' => $a_lang,
+                        'method' => 'tether_trc20'
+                    ]);
+                break;
             default:
                 return [
                     'error' => true,
@@ -163,59 +221,352 @@ class PaymentController extends Controller
         ];
     }
 
-
-    public function rubpay(Request $request)
+    public function handleVlito(Request $request)
     {
-        if(isset($request->status) && $request->status == 2) {
-            $rubpayProjectId = env('RUBPAY_PROJECT_ID', 1187);
-            $rubpaySecret = env('RUBPAY_SECRET', '16b5cadcc140d5fcd5d5bcaec59ef8c1');
-            
-            $hash = md5($rubpayProjectId . $request->order_id . $request->payment_id . $request->amount . $request->currency . $request->status . $rubpaySecret);
-            if($hash != $request->hash) return 'wrong sign';
-
-            $this->setPayment($request->order_id, $request->amount);
-
-            return 'YES';
-        } else {
-            return 'error';
+        if(!in_array($this->getIp(), ['185.178.44.168', '92.63.102.210'])) {
+            return 'wrong ip';
         }
-    }
-    
-    public function fk(Request $request)
-    {
-        $merchantId = env('FREEKASSA_MERCHANT_ID', $this->config->kassa_id);
-        $secret2 = env('FREEKASSA_SECRET_2', $this->config->kassa_secret2);
-        
-        $sign = md5($merchantId.':'.$request->AMOUNT.':'.$secret2.':'.$request->MERCHANT_ORDER_ID);
-        if ($sign != $request->SIGN) return 'wrong sign';
 
-        $this->setPayment($request->MERCHANT_ORDER_ID, $request->AMOUNT);
+        $payment = Payment::query()->find($request->pay_id);
+
+        if(!$payment) {
+            return 'payment not found';
+        }
+
+        if($payment->status) {
+            return 'payment already paid';
+        }
+
+        if($payment->sum > $request->amount) {
+            return 'wrong sum';
+        }
+
+        $incrementSum = $payment->bonus != 0
+            ? $payment->sum + (($payment->sum * $payment->bonus) / 100)
+            : $payment->sum;
+
+        $user = User::find($payment->user_id);
+
+        if($user->balance < 10) {
+            $user->wager = 0;
+            $user->save();
+        }
+
+        $user->increment('balance', $incrementSum);
+        $user->increment('wager', ($payment->sum / 100) * 3);
+        $user->increment('wager', ($payment->bonus / 100) * $payment->wager);
+
+        if(!is_null($user->referral_use)) {
+            $this->setReferralProfit($user->id, $payment->sum);
+        }
+
+        $payment->status = 1;
+        $payment->save();
+
+        if(!(\Cache::has('user.'.$user->id.'.historyBalance'))){ \Cache::put('user.'.$user->id.'.historyBalance', '[]'); }
+
+        $hist_balance =	array(
+			'user_id' => $user->id,
+			'type' => 'Пополнение через Vlito',
+			'balance_before' => $user->balance - $payment->sum,
+			'balance_after' => round($user->balance, 2),
+			'date' => date('d.m.Y H:i:s')
+		);
+
+		$cashe_hist_user = \Cache::get('user.'.$user->id.'.historyBalance');
+
+		$cashe_hist_user = json_decode($cashe_hist_user);
+		$cashe_hist_user[] = $hist_balance;
+		$cashe_hist_user = json_encode($cashe_hist_user);
+		\Cache::put('user.'.$user->id.'.historyBalance', $cashe_hist_user);
 
         return 'YES';
     }
 
+    public function handleRubpay(Request $request)
+    {
+        if(isset($request->status) && $request->status == 2) {
+            $hash = md5("1108" . $request->order_id . $request->payment_id . $request->amount . $request->currency . $request->status . "be42d61cb2fe88ad3385d5b194199fcc");
+            if($hash != $request->hash) die("wrong sign");
+
+            $payment = Payment::query()->find($request->order_id);
+
+            if(!$payment) {
+                return 'payment not found';
+            }
+
+            if($payment->status) {
+                return 'pay ment already paid';
+            }
+
+            if($payment->sum > $request->amount) {
+                return 'wrong sum';
+            }
+
+            $incrementSum = $payment->bonus != 0
+                ? $payment->sum + (($payment->sum * $payment->bonus) / 100)
+                : $payment->sum;
+
+            $user = User::find($payment->user_id);
+
+            if($user->balance < 10) {
+                $user->wager = 0;
+                $user->save();
+            }
+
+            $user->increment('balance', $incrementSum);
+            $user->increment('wager', (($payment->sum * $payment->bonus) / 100) * $payment->wager);
+
+            if(!is_null($user->referral_use)) {
+                $this->setReferralProfit($user->id, $payment->sum);
+            }
+
+            $payment->status = 1;
+            $payment->save();
+
+            if(!(\Cache::has('user.'.$user->id.'.historyBalance'))){ \Cache::put('user.'.$user->id.'.historyBalance', '[]'); }
+
+            $hist_balance =	array(
+                'user_id' => $user->id,
+                'type' => 'Пополнение через Rubpay',
+                'balance_before' => $user->balance - $payment->sum,
+                'balance_after' => round($user->balance, 2),
+                'date' => date('d.m.Y H:i:s')
+            );
+
+            $cashe_hist_user = \Cache::get('user.'.$user->id.'.historyBalance');
+
+            $cashe_hist_user = json_decode($cashe_hist_user);
+            $cashe_hist_user[] = $hist_balance;
+            $cashe_hist_user = json_encode($cashe_hist_user);
+            \Cache::put('user.'.$user->id.'.historyBalance', $cashe_hist_user);
+
+            return 'OK';
+        }
+        else {
+            return 'error';
+        }
+    }
+
+    public function handleLP(Request $request)
+    {
+        // if($this->getIP() != '2a0e:d606:0:1d7::2') {
+        //     return 'wrong ip';
+        // }
+
+        $payment = Payment::find($request->order_id);
+
+        if(!$payment) {
+            return 'payment not found';
+        }
+
+        if($payment->status) {
+            return 'payment already paid';
+        }
+
+        if($payment->sum > $request->amount) {
+            return 'wrong sum';
+        }
+
+        $incrementSum = $payment->bonus != 0
+            ? $payment->sum + (($payment->sum * $payment->bonus) / 100)
+            : $payment->sum;
+
+        $user = User::find($payment->user_id);
+
+        if($user->balance < 10) {
+            $user->wager = 0;
+            $user->save();
+        }
+
+        $user->increment('balance', $incrementSum);
+        $user->increment('wager', (($payment->sum * $payment->bonus) / 100) * $payment->wager);
+
+        if(!is_null($user->referral_use)) {
+            $this->setReferralProfit($user->id, $payment->sum);
+        }
+
+        $payment->status = 1;
+        $payment->save();
+
+        return 'YES';
+    }
+
+    public function handle(Request $request)
+    {
+        $sign = md5($this->config->kassa_id.':'.$request->AMOUNT.':'.$this->config->kassa_secret2.':'.$request->MERCHANT_ORDER_ID);
+        if ($sign != $request->SIGN) return 'wrong sign';
+
+        $payment = Payment::find($request->MERCHANT_ORDER_ID);
+
+        if(!$payment) {
+            return 'payment not found';
+        }
+
+        if($payment->status) {
+            return 'payment already paid';
+        }
+
+        $incrementSum = $payment->bonus != 0
+            ? $payment->sum + (($payment->sum * $payment->bonus) / 100)
+            : $payment->sum;
+
+        $user = User::find($payment->user_id);
+
+        if($user->balance < 10) {
+            $user->wager = 0;
+            $user->save();
+        }
+
+        $user->increment('balance', $incrementSum);
+        $user->increment('wager', (($payment->sum * $payment->bonus) / 100) * $payment->wager);
+
+        if(!is_null($user->referral_use)) {
+            $this->setReferralProfit($user->id, $payment->sum);
+        }
+
+        $payment->status = 1;
+        $payment->save();
+
+        if(!(\Cache::has('user.'.$user->id.'.historyBalance'))){ \Cache::put('user.'.$user->id.'.historyBalance', '[]'); }
+
+        $hist_balance =	array(
+			'user_id' => $user->id,
+			'type' => 'Пополнение через FreeKassa',
+			'balance_before' => $user->balance - $payment->sum,
+			'balance_after' => round($user->balance, 2),
+			'date' => date('d.m.Y H:i:s')
+		);
+
+		$cashe_hist_user = \Cache::get('user.'.$user->id.'.historyBalance');
+
+		$cashe_hist_user = json_decode($cashe_hist_user);
+		$cashe_hist_user[] = $hist_balance;
+		$cashe_hist_user = json_encode($cashe_hist_user);
+		\Cache::put('user.'.$user->id.'.historyBalance', $cashe_hist_user);
+
+        return 'YES';
+    }
+
+    public function handleAaio(Request $request)
+    {
+        if($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            die("wrong request method");
+        }
+
+        function getIP() {
+            $ip = $_SERVER['REMOTE_ADDR'];
+
+            if(isset($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+                $ip = $_SERVER['HTTP_CF_CONNECTING_IP'];
+            }
+
+            if(isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+                $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
+            }
+
+            if(isset($_SERVER['HTTP_X_REAL_IP'])) {
+                $ip = $_SERVER['HTTP_X_REAL_IP'];
+            }
+
+            $explode = explode(',', $ip);
+
+            if(count($explode) > 1) {
+                $ip = $explode[0];
+            }
+
+            return trim($ip);
+        }
+
+        // Проверка на IP адрес сервиса (по желанию)
+        $ctx = stream_context_create([
+            'http' => [
+                'timeout' => 10
+            ]
+        ]);
+
+        $ips = json_decode(file_get_contents('https://aaio.io/api/public/ips', false, $ctx));
+        if (isset($ips->list) && !in_array(getIP(), $ips->list)) {
+            die("hacking attempt");
+        }
+
+        $payment = Payment::find($request->order_id);
+
+        $a_merchant_id = 'f1c70b1c-2493-4511-bbdb-11c29181bb9e'; // ID Вашего магазина
+        $formattedNumber = number_format($payment->sum, 2, '.', '');
+        $a_amount = $formattedNumber; // Сумма к оплате
+        $a_currency = 'RUB'; // Валюта заказа
+        $a_secret = 'add3e0d60a8d7d01864faea0da1fbaac'; // Секретный ключ №2
+        $a_sign = hash('sha256', implode(':', [$a_merchant_id, $a_amount, $a_currency, $a_secret, $payment->id]));
+        if (!$payment || $payment->status) die('Not found payment');
+        if (intval($payment->sum) !== intval($request->amount)) die('Invalid sum');
+        if ($a_sign !== $request->sign) die($a_amount);
+        if($payment->status) {
+            return 'payment already paid';
+        }
+
+        $incrementSum = $payment->bonus != 0
+            ? $payment->sum + (($payment->sum * $payment->bonus) / 100)
+            : $payment->sum;
+
+        if($payment->bonus != 0) {
+            $desc_bank = (($payment->sum * $payment->bonus) / 100) / 5;
+            $this->banking->decrement('bank_dice', $desc_bank);
+            $this->banking->decrement('bank_mines', $desc_bank);
+            $this->banking->decrement('bank_bubbles', $desc_bank);
+            $this->banking->decrement('bank_allin', $desc_bank);
+            $this->banking->decrement('bank_wheel', $desc_bank);
+        }
+
+        $user = User::find($payment->user_id);
+
+        if($user->balance < 10) {
+            $user->wager = 0;
+            $user->save();
+        }
+
+        $user->increment('balance', $incrementSum);
+        $user->increment('wager', ($payment->sum / 100) * 3);
+        $user->increment('wager', ($payment->bonus / 100) * $payment->wager);
+
+        if(!is_null($user->referral_use)) {
+            $this->setReferralProfit($user->id, $payment->sum);
+        }
+
+        $payment->status = 1;
+        $payment->save();
+
+        if(!(\Cache::has('user.'.$user->id.'.historyBalance'))){ \Cache::put('user.'.$user->id.'.historyBalance', '[]'); }
+
+        $hist_balance =	array(
+            'user_id' => $user->id,
+            'type' => 'Пополнение через AAIO',
+            'balance_before' => $user->balance - $payment->sum,
+            'balance_after' => round($user->balance, 2),
+            'date' => date('d.m.Y H:i:s')
+        );
+
+        $cashe_hist_user = \Cache::get('user.'.$user->id.'.historyBalance');
+
+        $cashe_hist_user = json_decode($cashe_hist_user);
+        $cashe_hist_user[] = $hist_balance;
+        $cashe_hist_user = json_encode($cashe_hist_user);
+        \Cache::put('user.'.$user->id.'.historyBalance', $cashe_hist_user);
+
+        die('OK');
+    }
+
     private function createOrder($request, $bonus = 0)
     {
-        // Custom minimums per system
-        $min_sums = [
-            'fk' => 100,
-            'sbp' => 300,
-            'qiwi' => 100,
-            'card' => 500,
-            'trc20' => 3000
-        ];
-
-        $system = $request->system ?? 'fk';
-        $min_sum = $min_sums[$system] ?? 100;
-
-        if($request->amount < $min_sum) {
+        if($request->amount < $this->config->min_payment_sum) {
             return [
                 'error' => true,
-                'message' => 'Минимальная сумма пополнения ' . $min_sum . ' руб'
+                'message' => 'Минимальная сумма пополнения ' . $this->config->min_payment_sum . ' руб'
             ];
         }
-        
+
         $code = $request->code;
+        $wager = 3;
 
         if(date('D') == 'Sun' && $request->amount >= 150) {
             $bonus += 10;
@@ -230,7 +581,7 @@ class PaymentController extends Controller
                     'message' => 'Промокод не найден'
                 ];
             }
-    
+
             if($promo->type != 'deposit') {
                 return [
                     'error' => true,
@@ -238,28 +589,28 @@ class PaymentController extends Controller
                 ];
             }
 
-            if($request->amount > 1000) {
-                return [
-                    'error' => true,
-                    'message' => 'Максимальная сумма пополнения при использовании промокода - 1000р'
-                ];
-            }
-    
             $allUsed = PromocodeActivation::where('promo_id', $promo->id)->count('id');
-    
+
             if ($allUsed >= $promo->activation) {
                 return [
                     'error' => true,
                     'message' => 'Промокод закончился'
                 ];
             }
-    
+
             $used = PromocodeActivation::where([['promo_id', $promo->id], ['user_id', $this->user->id]])->first();
-    
+
             if ($used) {
                 return [
                     'error' => true,
                     'message' => 'Вы уже использовали этот код'
+                ];
+            }
+
+            if(strtotime($promo->end_time) <= time())  {
+                return [
+                    'error' => true,
+                    'message' => 'Время промокода закончилось'
                 ];
             }
 
@@ -269,64 +620,26 @@ class PaymentController extends Controller
             ]);
 
             $bonus += $promo->sum;
+            $wager = $promo->wager;
         }
 
         $payment = Payment::create([
             'user_id' => $this->user->id,
             'sum' => $request->amount,
-            'method' => $request->method,
-            'bonus' => $bonus
+            'bonus' => $bonus,
+            'wager' => $wager
         ]);
 
         return $payment;
     }
-    private function setPayment($order_id, $order_sum) {
-        $payment = Payment::find($order_id);
 
-        if(!$payment) {
-            return 'payment not found';
-        }
-
-        if($payment->status) {
-            return 'payment already paid';
-        }
-
-        if($payment->sum > $order_sum) {
-            return 'wrong sum';
-        }
-
-        $incrementSum = $payment->bonus != 0
-            ? $payment->sum + (($payment->sum * $payment->bonus) / 100)
-            : $payment->sum;
-
-        $user = User::find($payment->user_id);
-        $user->increment('balance', $incrementSum);
-        $user->increment('wager', $incrementSum * 2);
-    
-        if(!is_null($user->referral_use)) {
-            $this->setReferralProfit($user->id, $payment->sum);
-        }
-
-        $payment->status = 1;
-        $payment->save();
-
-        Transaction::create([
-            'user_id' => $user->id,
-            'action'  => 'Пополнение счета',
-            'amount'  => $incrementSum,
-            'type'    => 'up'
-        ]);
-
-        // Уведомление админов о крупном депозите
-        TelegramController::notifyDeposit($user->id, $user->username, $payment->sum, $payment->method ?? 'unknown');
-    }
     private function setReferralProfit($user_id, $amount)
     {
         $user = User::find($user_id);
         $amount = $amount / 100;
-        
+
         DB::beginTransaction();
-    
+
         @$referral_1_lvl = User::find($user->referral_use);
         @$referral_2_lvl = User::find($referral_1_lvl->referral_use);
         @$referral_3_lvl = User::find($referral_2_lvl->referral_use);
@@ -392,10 +705,10 @@ class PaymentController extends Controller
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        
+
         $html = curl_exec($ch);
         curl_close($ch);
-        
+
         @$DOM = new \DOMDocument;
         @$DOM->loadHTML($html);
 
@@ -406,7 +719,7 @@ class PaymentController extends Controller
         {
             $name = $input->getAttribute('name');
 
-            if(in_array($name, $params) && !isset($response[$name])) 
+            if(in_array($name, $params) && !isset($response[$name]))
             {
                 $response[$name] = $input->getAttribute('value');
             }

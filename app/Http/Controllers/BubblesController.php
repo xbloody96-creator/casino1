@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Redis;
 
 use App\User;
 use App\Profit;
-use App\Transaction;
+use App\Action;
 use DB;
 
 class BubblesController extends Controller
@@ -26,45 +26,28 @@ class BubblesController extends Controller
     public function play(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'bet' => 'required|numeric|min:1|max:1000',
-            'current' => 'required|numeric|min:1.05|max:1000',
+            'bet' => 'required|numeric|min:1|max:1000000',
+            'goal' => 'required|numeric|min:1.1|max:1000',
         ]);
 
-        if($request->bet < 1) {
+        if($validator->fails()) {
             return [
                 'error' => true,
-                'message' => 'Минимальная сумма игры 1 монет'
+                'message' => $validator->errors()->first()
             ];
         }
-        if($request->bet < 1) {
-            return [
-                'error' => true,
-                'message' => 'Минимальная сумма игры 1 монет'
-            ];
-        }
-        if($request->current < 1.05) {
-            return [
-                'error' => true,
-                'message' => 'Минимальная цель игры 1.05'
-            ];
-        }
-        if($request->current > 1000) {
-            return [
-                'error' => true,
-                'message' => 'Максимальная цель игры 1000'
-            ];
-        }
+
         $bet = $request->bet;
-        $current = $request->current;
+        $goal = $request->goal;
 
         $random = rand(0, 999999);
-        $chance = 100 / $current;
+        $chance = 100 / $goal;
 
-        $win = ($bet * $current) - $bet;
+        $win = ($bet * $goal) - $bet;
         $isWin = false;
         $coef = round(1000000 / ($random + 1), 2);
 
-        if($coef >= $current) $isWin = true;
+        if($coef >= $goal) $isWin = true;
 
         try {
             DB::beginTransaction();
@@ -80,18 +63,28 @@ class BubblesController extends Controller
 
             if($this->config->antiminus == 1 && !$user->is_youtuber) {
                 if($win > $this->profit->bank_bubbles) {
-                    $coef = round(rand(100, $current * 100 - 1) / 100, 2);
+                    $randerr = rand(1, 100);
+                    if($goal > 4) {
+                        if($randerr > 30 && $randerr < 80) {
+                            $coef = round(rand(100, 200) / 100, 2);
+                        } elseif($randerr > 80 && $randerr < 90) {
+                            $coef = round(rand(150, 300) / 100, 2);
+                        } elseif($randerr > 90 && $randerr < 99) {
+                            $coef = round(rand(150, 400) / 100, 2);
+                        } elseif($randerr < 30) {
+                            $coef = round(rand(100, 150) / 100, 2);
+                        }
+                    } else {
+                        $coef = round(rand(100, $goal * 100 - 1) / 100, 2);
+                    }
                     $isWin = false;
                 }
             }
 
-            // Списание wager при цели от x2
-            if($current >= 2) {
-                $user->decrement('wager', $bet);
-                if($user->wager < 0) $user->update([
-                    'wager' => 0
-                ]);
-            }
+            $user->decrement('wager', $bet / 100 * 10);
+            if($user->wager < 0) $user->update([
+                'wager' => 0
+            ]);
 
             if($isWin) {
                 $user->increment('balance', $win);
@@ -104,13 +97,6 @@ class BubblesController extends Controller
                 }
 
                 $text = 'Выигрыш ' . number_format($win + $bet, 2, '.', '');
-
-                Transaction::create([
-                    'user_id' => $this->user->id,
-                    'action'  => 'Выигрыш в Bubbles',
-                    'amount'  => $win,
-                    'type'    => 'up'
-                ]);
             } else {
                 $user->decrement('balance', $bet);
                 $user->decrement('bubbles', $bet);
@@ -122,14 +108,7 @@ class BubblesController extends Controller
                     ]);
                 }
 
-                $text = number_format($coef, 2, '.', '');
-
-                Transaction::create([
-                    'user_id' => $this->user->id,
-                    'action'  => 'Проигрыш в Bubbles',
-                    'amount'  => $bet,
-                    'type'    => 'down'
-                ]);
+                $text = 'Выпало ' . number_format($coef, 2, '.', '');
             }
 
             DB::commit();
@@ -151,16 +130,27 @@ class BubblesController extends Controller
                 'result' => $isWin ? ($win + $bet) : 0
             ]));
         }
-        if($isWin == true) {
-            $type = 1;
-        } else {
-            $type = 0;
-        }
+
+        if(!(\Cache::has('user.'.$this->user->id.'.historyBalance'))){ \Cache::put('user.'.$this->user->id.'.historyBalance', '[]'); }
+
+        $hist_balance =	array(
+			'user_id' => $this->user->id,
+			'type' => 'Ставка в Bubbles',
+			'balance_before' => round($this->user->balance, 2),
+			'balance_after' => round($isWin ? $this->user->balance + $win : $this->user->balance - $bet, 2),
+			'date' => date('d.m.Y H:i:s')
+		);
+
+		$cashe_hist_user = \Cache::get('user.'.$this->user->id.'.historyBalance');
+
+		$cashe_hist_user = json_decode($cashe_hist_user);
+		$cashe_hist_user[] = $hist_balance;
+		$cashe_hist_user = json_encode($cashe_hist_user);
+		\Cache::put('user.'.$this->user->id.'.historyBalance', $cashe_hist_user);
+
         return [
-            'game' => [
-                'type' => $type,
-                'win'  => $coef
-            ],
+            'text' => $text,
+            'isWin' => $isWin,
             'balance' => $user->balance,
             'success' => true
         ];

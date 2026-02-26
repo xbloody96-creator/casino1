@@ -2,6 +2,9 @@ $(document).ready(function() {
 	$.post('/admin/getMerchant', function(data) {
 		$('#fkBal').text(data);
 	});
+    $.post('/admin/getMerchant/aaio', function(data) {
+        $('#aaioBal').text(data);
+    });
 	$(document).on('click', '.versionUpdate', function () {
 		$.post('/admin/versionUpdate')
 		.then(e => {

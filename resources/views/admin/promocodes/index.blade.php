@@ -19,6 +19,7 @@
                     Список промокодов
                 </h3>
             </div>
+
             <div class="kt-portlet__head-toolbar">
                 <div class="kt-portlet__head-wrapper">
                     <div class="kt-portlet__head-actions">
@@ -43,6 +44,7 @@
                         <td>Активаций осталось</td>
                         <td>Вагер</td>
                         <td>Тип</td>
+                        <td>Срок</td>
                         <th>Действия</th>
                     </tr>
                 </thead>
@@ -78,20 +80,19 @@
                         <input type="text" class="form-control" placeholder="" name="wager" required>
                     </div>
                     <div class="form-group">
-                        <label for="name">Кол-во:</label>
-                        <input type="text" class="form-control" placeholder="" name="count" required>
-                    </div>
-                    <div class="form-group">
                         <label for="type">Тип:</label>
                         <select class="form-control" name="type">
                             <option value="balance" selected>Баланс</option>
                             <option value="deposit">Депозит</option>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="name">Окончание:</label>
+                        <input type="datetime-local" class="form-control" name="end_time">
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Закрыть</button>
-                    <button type="button" class="btn btn-warning" onclick="completeInputs()">Заполнить</button>
                     <button type="submit" class="btn btn-primary">Добавить</button>
                 </div>
             </form>
@@ -106,15 +107,6 @@
     }
 </style>
 <script>
-    function completeInputs() {
-        $('#name').val(pass_gen(8));
-        $('input[name="sum"]').val(5)
-        $('input[name="activation"]').val(100)
-        $('input[name="wager"]').val(10)
-        $('input[name="count"]').val(1)
-        $('select[name="type"]').val("balance").change()
-    }
-
     function pass_gen(len) {
         chrs = 'abdehkmnpswxzABDEFGHKMNPQRSTWXZ123456789';
         var str = '';

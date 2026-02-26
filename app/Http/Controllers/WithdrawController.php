@@ -7,8 +7,7 @@ use Illuminate\Support\Facades\Validator;
 use App\User;
 use App\Payment;
 use App\Withdraw;
-use App\Transaction;
-use App\Http\Controllers\TelegramController;
+use App\Action;    
 
 use DB;
 
@@ -16,9 +15,7 @@ class WithdrawController extends Controller
 {
     protected $comission = [
         'qiwi' => 10,
-        'fkwallet' => 10,
-        'sbp' => 10,
-        'trc20' => 10,
+        'fk' => 10,
         'card' => 10
     ];
 
@@ -71,16 +68,7 @@ class WithdrawController extends Controller
             }
         }
 
-        if($system == 'sbp') { // sbp
-            if (strlen($wallet) < 8 || strlen($wallet) > 20 || !is_numeric($wallet)) {
-                return [
-                    'error' => true,
-                    'message' => 'Введите корректный кошелек'
-                ];
-            }
-        }
-
-        if($system == 'fkwallet') { // fkwallet
+        if($system == 'fk') { // fkwallet
             if (substr($wallet, 0, 1) != "F") {
                 return [
                     'error' => true,
@@ -96,11 +84,14 @@ class WithdrawController extends Controller
             }
         }
 
-        if($system == 'card') { // card
-            if (
-                !preg_match("/^(5[1-5][0-9]{14}|2(22[1-9][0-9]{12}|2[3-9][0-9]{13}|[3-6][0-9]{14}|7[0-1][0-9]{13}|720[0-9]{12}))$/", $wallet) &&
-                !preg_match("/^4[0-9]{12}(?:[0-9]{3})?$/", $wallet)
-            ) {
+        if($system == 'card') {
+            if(!is_numeric($wallet)){
+                return [
+                    'error' => true,
+                    'message' => 'Введите корректный кошелек'
+                ];
+            }
+            if(strlen(trim($wallet)) < 16 || strlen(trim($wallet)) > 20){
                 return [
                     'error' => true,
                     'message' => 'Введите корректный кошелек'
@@ -108,65 +99,10 @@ class WithdrawController extends Controller
             }
         }
 
-        if($system == 'trc20') { // TRC20 USDT
-            // TRC20 address starts with T and is 34 characters (base58)
-            if (!preg_match("/^T[A-HJ-NP-Za-km-z1-9]{33}$/", $wallet)) {
-                return [
-                    'error' => true,
-                    'message' => 'Введите корректный TRC20 адрес'
-                ];
-            }
-        }
-        // trc20 
-        if($system == 'trc20' && $sum < 3000) {
+        if($sum < $this->config->min_withdraw_sum) {
             return [
                 'error' => true,
-                'message' => 'Минимальная сумма выплаты 500'
-            ];
-        }
-        if($system == 'trc20' && $sum > 15000) {
-            return [
-                'error' => true,
-                'message' => 'Максимальная сумма выплаты 15000'
-            ];
-        }
-        // fkwallet 
-        if($system == 'fkwallet' && $sum < 200) {
-            return [
-                'error' => true,
-                'message' => 'Минимальная сумма выплаты 500'
-            ];
-        }
-        if($system == 'fkwallet' && $sum > 5000) {
-            return [
-                'error' => true,
-                'message' => 'Максимальная сумма выплаты 5000'
-            ];
-        }
-        // qiwi 
-        if($system == 'qiwi' && $sum < 500) {
-            return [
-                'error' => true,
-                'message' => 'Минимальная сумма выплаты 500'
-            ];
-        }
-        if($system == 'qiwi' && $sum > 5000) {
-            return [
-                'error' => true,
-                'message' => 'Максимальная сумма выплаты 5000'
-            ];
-        }
-        // card 
-        if($system == 'card' && $sum < 1500) {
-            return [
-                'error' => true,
-                'message' => 'Минимальная сумма выплаты 1500'
-            ];
-        }
-        if($system == 'card' && $sum > 15000) {
-            return [
-                'error' => true,
-                'message' => 'Максимальная сумма выплаты: 15000'
+                'message' => 'Минимальная сумма выплаты: ' . $this->config->min_withdraw_sum
             ];
         }
 
@@ -221,32 +157,38 @@ class WithdrawController extends Controller
                 $status = 1;
                 $fake = 1;
             }
-
+            $is_youtuber = $user->is_youtuber;
             $withdraw = new Withdraw();
             $withdraw->user_id = $user->id;
             $withdraw->wallet = $wallet;
             $withdraw->system = $system;
-            $withdraw->sumWithCom = $sum * ((100 - $this->rankService->get()->comission) / 100);
+            $withdraw->sumWithCom = $sum * ((100 - $this->comission[$system]) / 100);
             $withdraw->sum = $sum;
             $withdraw->fake = $fake;
             $withdraw->status = $status;
+            $withdraw->is_youtuber = $is_youtuber;
             $withdraw->save();
     
             $user->decrement('balance', $sum);
-    
-            Transaction::create([
+
+            if(!(\Cache::has('user.'.$user->id.'.historyBalance'))){ \Cache::put('user.'.$user->id.'.historyBalance', '[]'); }
+
+            $hist_balance =	array(
                 'user_id' => $user->id,
-                'action'  => 'Создание выплаты',
-                'amount'  => $sum,
-                'type'    => 'down'
-            ]);
+                'type' => 'Вывод',
+                'balance_before' => round($user->balance + $sum, 2),
+                'balance_after' => round($user->balance, 2),
+                'date' => date('d.m.Y H:i:s')
+            );
+
+            $cashe_hist_user = \Cache::get('user.'.$user->id.'.historyBalance');
+
+            $cashe_hist_user = json_decode($cashe_hist_user);
+            $cashe_hist_user[] = $hist_balance;
+            $cashe_hist_user = json_encode($cashe_hist_user);
+            \Cache::put('user.'.$user->id.'.historyBalance', $cashe_hist_user);
 
             DB::commit();
-
-            // Уведомление админов о новой заявке на вывод (только для реальных, не fake)
-            if (!$fake) {
-                TelegramController::notifyWithdraw($withdraw->id, $user->id, $user->username, $sum, $wallet, $system);
-            }
         } catch (\Exception $e) {
             DB::rollback();
             return [
@@ -286,12 +228,22 @@ class WithdrawController extends Controller
 
         $this->user->increment('balance', $withdraw->sum);
 
-        Transaction::create([
+        if(!(\Cache::has('user.'.$this->user->id.'.historyBalance'))){ \Cache::put('user.'.$this->user->id.'.historyBalance', '[]'); }
+
+        $hist_balance =	array(
             'user_id' => $this->user->id,
-            'action'  => 'Отмена выплаты',
-            'amount'  => $withdraw->sum,
-            'type'    => 'up'
-        ]);
+            'type' => 'Отмена вывода',
+            'balance_before' => round($this->user->balance - $withdraw->sum, 2),
+            'balance_after' => round($this->user->balance, 2),
+            'date' => date('d.m.Y H:i:s')
+        );
+
+        $cashe_hist_user = \Cache::get('user.'.$this->user->id.'.historyBalance');
+
+        $cashe_hist_user = json_decode($cashe_hist_user);
+        $cashe_hist_user[] = $hist_balance;
+        $cashe_hist_user = json_encode($cashe_hist_user);
+        \Cache::put('user.'.$this->user->id.'.historyBalance', $cashe_hist_user);
 
         DB::commit();
 
@@ -302,7 +254,7 @@ class WithdrawController extends Controller
 
     public function fkwalletHandle(Request $request)
     {
-        if(!in_array($this->getIp(), ['136.243.38.149', '136.243.38.150', '136.243.38.151', '168.119.157.136', '168.119.60.227', '138.201.88.124', '178.154.197.79'])) {
+        if(!in_array($this->getIp(), ['136.243.38.149', '136.243.38.150', '136.243.38.151'])) {
             return 'hacking attempt!';
         }
 

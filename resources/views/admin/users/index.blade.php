@@ -28,7 +28,6 @@
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Unique ID</th>
                         <th>Пользователь</th>
                         <th>Баланс</th>
                         <td>Профиль VK</td>

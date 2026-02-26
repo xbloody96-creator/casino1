@@ -57,6 +57,7 @@
                         <td>Кошелек</td>
                         <td>Система</td>
                         <td>Дата</td>
+                        <td>Действие</td>
                     </tr>
                 </thead>
             </table>
@@ -132,15 +133,6 @@
 </div>
 <script>
 var showId = 0;
-
-const sendFake = (id) => {
-    let sure = confirm('Вы уверены?')
-
-    if(!sure) return false
-
-    location.href = '/admin/withdraws/fake/' + id;
-}
-
 const declineWithdraw = id => {
     $('.btn-icon').css({pointerEvents: 'none'})
 
@@ -221,6 +213,37 @@ const acceptWithdraw = id => {
         
         if(response.status == 1) $('#sended_withdraws').DataTable().draw()
         else $('#process_withdraws').DataTable().draw()
+    })
+}
+const acceptWaiting = id => {
+    $('.btn-icon').css({pointerEvents: 'none'})
+
+    $.post('/admin/withdraws/sendWaiting', {
+        id
+    })
+    .then(response => {
+        $('.btn-icon').css({pointerEvents: 'auto'})
+
+        if(response.error) {
+            if(response.reload) {
+                $('#process_withdraws').DataTable().draw()
+            }
+
+            return $.notify({
+                type: 'error',
+                message: response.message
+            });
+        }
+
+        $.notify({
+            type: 'success',
+            message: response.message
+        });
+
+        $('#process_withdraws').DataTable().draw()
+        
+        if(response.status == 1) $('#process_withdraws').DataTable().draw()
+        else $('#sended_withdraws').DataTable().draw()
     })
 }
 </script>

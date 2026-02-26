@@ -47,30 +47,30 @@
                                     </select>
                                 </div>
                                 <div class="col-lg-4">
-                                    <label>Банк в Plinko:</label>
-                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_plinko}}" name="bank_plinko" data-bank/>
-                                </div>
-                                <div class="col-lg-4">
                                     <label>Банк в Dice:</label>
-                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_dice}}" name="bank_dice" data-bank/>
+                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_dice}}" name="bank_dice" />
                                 </div>
                                 <div class="col-lg-4">
                                     <label>Банк в Mines:</label>
-                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_mines}}" name="bank_mines" data-bank/>
+                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_mines}}" name="bank_mines" />
+                                </div>
+                                <div class="col-lg-4">
+                                    <label>Банк в ALL IN:</label>
+                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_allin}}" name="bank_allin" />
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <div class="col-lg-4">
                                     <label>Банк в Bubbles:</label>
-                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_bubbles}}" name="bank_bubbles" data-bank/>
+                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_bubbles}}" name="bank_bubbles" />
                                 </div>
                                 <div class="col-lg-4">
                                     <label>Банк в Wheel:</label>
-                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_wheel}}" name="bank_wheel" data-bank/>
+                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->bank_wheel}}" name="bank_wheel" />
                                 </div>
                                 <div class="col-lg-4">
                                     <label>Комиссия в банк сайта:</label>
-                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->comission}}" name="comission"/>
+                                    <input type="text" class="form-control" placeholder="" value="{{\App\Profit::query()->find(1)->comission}}" name="comission" />
                                 </div>
                             </div>
                         </div>
@@ -80,7 +80,6 @@
             <div class="kt-portlet__foot">
                 <div class="kt-form__actions">
                     <button type="submit" class="btn btn-primary">Сохранить</button>
-                    <button type="button" class="btn btn-default ml-2" onclick="resetForm()">Сбросить</button>
                 </div>
             </div>
         </form>
@@ -93,9 +92,4 @@
         }
     }
 </style>
-<script>
-    function resetForm() {
-        $('input[data-bank]').val('5.00')
-    }
-</script>
 @endsection

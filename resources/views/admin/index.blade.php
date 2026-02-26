@@ -4,248 +4,411 @@
 <script type="text/javascript" src="/dash/js/chart.min.js"></script>
 <div class="kt-subheader kt-grid__item" id="kt_subheader">
     <div class="kt-subheader__main">
-        <h3 class="kt-subheader__title">Обзор статистики</h3>
+        <h3 class="kt-subheader__title">Статистика</h3>
     </div>
 </div>
 
 <div class="kt-content  kt-grid__item kt-grid__item--fluid" id="kt_content">
-    
-    <!-- Row 1: Deposits -->
-    <h5 class="mb-3" style="color: var(--text-secondary); font-weight: 600;">Пополнения</h5>
-    <div class="row">
-        <div class="col-md-12 col-lg-6 col-xl-3 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">За сегодня</div>
-                        <div class="stat-card-value text-success">
-                            {{ App\Payment::query()->where('fake', 0)->whereMonth('created_at', '=', date('m'))->where([['created_at', '>=', \Carbon\Carbon::today()], ['status', 1]])->sum('sum') }} ₽
+    <div class="kt-portlet">
+        <div class="kt-portlet__body  kt-portlet__body--fit">
+            <div class="row row-no-padding row-col-separator-xl">
+
+                <div class="col-md-12 col-lg-6 col-xl-3">
+                    <!--begin::Total Profit-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Пополнений на
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    за сегодня
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-success">
+                                {{ App\Payment::query()->whereMonth('created_at', '=', date('m'))->where([['created_at', '>=', \Carbon\Carbon::today()], ['status', 1]])->sum('sum')  }}<i class="la la-rub"></i>
+                            </span>
                         </div>
                     </div>
-                    <div class="stat-card-icon bg-success-light">
-                        <i class="flaticon-coins"></i>
-                    </div>
+                    <!--end::Total Profit-->
                 </div>
+
+                <div class="col-md-12 col-lg-6 col-xl-3">
+                    <!--begin::New Feedbacks-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Пополнений на
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    за 7 дней
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-success">
+                               {{ App\Payment::query()->whereMonth('created_at', '=', date('m'))->where([['created_at', '>=', \Carbon\Carbon::today()->subDays(7)], ['status', 1]])->sum('sum')  }}<i class="la la-rub"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!--end::New Feedbacks-->
+                </div>
+
+                <div class="col-md-12 col-lg-6 col-xl-3">
+                    <!--begin::New Orders-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Пополнений на
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    за месяц
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-success">
+                                {{ App\Payment::query()->whereMonth('created_at', '=', date('m'))->where('status', 1)->sum('sum')  }}<i class="la la-rub"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!--end::New Orders-->
+                </div>
+
+                <div class="col-md-12 col-lg-6 col-xl-3">
+                    <!--begin::New Users-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Пополнений на
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    за все время
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-success">
+                                {{ App\Payment::query()->where('status', 1)->sum('sum')  }}<i class="la la-rub"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!--end::New Users-->
+                </div>
+
             </div>
         </div>
+    </div>
+    <div class="kt-portlet">
+        <div class="kt-portlet__body  kt-portlet__body--fit">
+            <div class="row row-no-padding row-col-separator-xl">
 
-        <div class="col-md-12 col-lg-6 col-xl-3 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">За 7 дней</div>
-                        <div class="stat-card-value text-success">
-                            {{ App\Payment::query()->where('fake', 0)->whereMonth('created_at', '=', date('m'))->where([['created_at', '>=', \Carbon\Carbon::today()->subDays(7)], ['status', 1]])->sum('sum') }} ₽
+                <div class="col-md-12 col-lg-6 col-xl-3">
+                    <!--begin::Total Profit-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Выплат на
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    за сегодня
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-success">
+                                {{ App\Withdraw::query()->whereMonth('created_at', '=', date('m'))->where([['fake', 0], ['created_at', '>=', \Carbon\Carbon::today()], ['status', 1]])->sum('sum')  }}<i class="la la-rub"></i>
+                            </span>
                         </div>
                     </div>
-                    <div class="stat-card-icon bg-success-light">
-                        <i class="flaticon-calendar-with-a-clock-time-tools"></i>
-                    </div>
+                    <!--end::Total Profit-->
                 </div>
+
+                <div class="col-md-12 col-lg-6 col-xl-3">
+                    <!--begin::New Feedbacks-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Выплат на
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    за 7 дней
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-success">
+                               {{ App\Withdraw::query()->whereMonth('created_at', '=', date('m'))->where([['fake', 0], ['created_at', '>=', \Carbon\Carbon::today()->subDays(7)], ['status', 1]])->sum('sum')  }}<i class="la la-rub"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!--end::New Feedbacks-->
+                </div>
+
+                <div class="col-md-12 col-lg-6 col-xl-3">
+                    <!--begin::New Orders-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Выплат на
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    за месяц
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-success">
+                                {{ App\Withdraw::query()->whereMonth('created_at', '=', date('m'))->where([['fake', 0], ['status', 1]])->sum('sum')  }}<i class="la la-rub"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!--end::New Orders-->
+                </div>
+
+                <div class="col-md-12 col-lg-6 col-xl-3">
+                    <!--begin::New Users-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Выплат на
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    за все время
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-success">
+                                {{ App\Withdraw::query()->where([['fake', 0], ['status', 1]])->sum('sum')  }}<i class="la la-rub"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!--end::New Users-->
+                </div>
+
             </div>
         </div>
+    </div>
+    <div class="kt-portlet">
+        <div class="kt-portlet__body  kt-portlet__body--fit">
+            <div class="row row-no-padding row-col-separator-xl">
 
-        <div class="col-md-12 col-lg-6 col-xl-3 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">За месяц</div>
-                        <div class="stat-card-value text-success">
-                            {{ App\Payment::query()->where('fake', 0)->whereMonth('created_at', '=', date('m'))->where('status', 1)->sum('sum') }} ₽
+                <div class="col-md-12 col-lg-6 col-xl-4">
+                    <!--begin::Total Profit-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Пользователей
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    всего
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-brand">
+                                 {{ App\User::query()->count('id')  }}<i class="la la-user"></i>
+                            </span>
                         </div>
                     </div>
-                    <div class="stat-card-icon bg-success-light">
-                        <i class="flaticon2-calendar-1"></i>
-                    </div>
+                    <!--end::Total Profit-->
                 </div>
-            </div>
-        </div>
 
-        <div class="col-md-12 col-lg-6 col-xl-3 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">За все время</div>
-                        <div class="stat-card-value text-success">
-                            {{ App\Payment::query()->where('fake', 0)->where('status', 1)->sum('sum') }} ₽
+                <div class="col-md-12 col-lg-6 col-xl-4">
+                    <!--begin::New Orders-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    На вывод
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    общая сумма
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-danger">
+                                {{ App\Withdraw::query()->where('status', 0)->sum('sum') }}<i class="la la-rub"></i>
+                            </span>
                         </div>
                     </div>
-                    <div class="stat-card-icon bg-success-light">
-                        <i class="flaticon-graph"></i>
+                    <!--end::New Orders-->
+                </div>
+                <div class="col-md-12 col-lg-6 col-xl-4">
+                    <!--begin::New Users-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Баланс мерчанта
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    FreeKassa RUB
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-warning">
+                                <span id="fkBal"><img src="https://media.tenor.com/On7kvXhzml4AAAAj/loading-gif.gif" height="26px"></span><i class="la la-rub"></i>
+                            </span>
+                        </div>
                     </div>
+                    <!--end::New Users-->
+                </div>
+                <div class="col-md-12 col-lg-6 col-xl-4">
+                    <!--begin::New Users-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    Баланс мерчанта
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    aaio.io RUB
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-warning">
+                                <span id="aaioBal"><img src="https://media.tenor.com/On7kvXhzml4AAAAj/loading-gif.gif" height="26px"></span><i class="la la-rub"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!--end::New Users-->
+                </div>
+                <div class="col-md-12 col-lg-6 col-xl-4">
+                    <!--begin::New Orders-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    На балансах
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    общая сумма
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-danger">
+                                {{ App\User::query()->where('is_admin', 0)->where('is_youtuber', 0)->sum('balance') }}<i class="la la-rub"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!--end::New Orders-->
+                </div>
+                <div class="col-md-12 col-lg-6 col-xl-4">
+                    <!--begin::New Orders-->
+                    <div class="kt-widget24">
+                        <div class="kt-widget24__details">
+                            <div class="kt-widget24__info">
+                                <h4 class="kt-widget24__title">
+                                    На балансах БЕЗ ОТЫГРЫША
+                                </h4>
+                                <span class="kt-widget24__desc">
+                                    общая сумма
+                                </span>
+                            </div>
+
+                            <span class="kt-widget24__stats kt-font-danger">
+                                {{ App\User::query()->where('is_admin', 0)->where('is_youtuber', 0)->where('wager', '<', 1)->sum('balance') }}<i class="la la-rub"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <!--end::New Orders-->
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Row 2: Withdraws -->
-    <h5 class="mb-3 mt-2" style="color: var(--text-secondary); font-weight: 600;">Выплаты</h5>
-    <div class="row">
-        <div class="col-md-12 col-lg-6 col-xl-3 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">За сегодня</div>
-                        <div class="stat-card-value text-danger">
-                            {{ App\Withdraw::query()->whereMonth('created_at', '=', date('m'))->where([['fake', 0], ['created_at', '>=', \Carbon\Carbon::today()], ['status', 1]])->sum('sum') }} ₽
+    <div class="kt-portlet">
+        <div class="kt-portlet__body kt-portlet__body--fit">
+            <div class="row row-no-padding row-col-separator-xl">
+                <div class="col-md-12 col-lg-12 col-xl-4">
+                    <!--begin:: Widgets/Stats2-1 -->
+                    <div class="kt-widget1">
+                        <div class="kt-widget1__item">
+                            <div class="kt-widget1__info">
+                                <h3 class="kt-widget1__title">Профит Dice</h3>
+                            </div>
+                            <span class="kt-widget1__number {{ ($profitDice >= 0) ? 'kt-font-success' : 'kt-font-danger' }}">{{ round($profitDice, 2) }}<i class="la la-rub"></i></span>
                         </div>
                     </div>
-                    <div class="stat-card-icon bg-danger-light">
-                        <i class="flaticon2-check-mark"></i>
+                    <!--end:: Widgets/Stats2-1 -->
+                </div>
+                <div class="col-md-12 col-lg-12 col-xl-4">
+                    <!--begin:: Widgets/Stats2-1 -->
+                    <div class="kt-widget1">
+                        <div class="kt-widget1__item">
+                            <div class="kt-widget1__info">
+                                <h3 class="kt-widget1__title">Профит Mines</h3>
+                            </div>
+                            <span class="kt-widget1__number {{ ($profitMines >= 0) ? 'kt-font-success' : 'kt-font-danger' }}">{{ round($profitMines, 2) }}<i class="la la-rub"></i></span>
+                        </div>
                     </div>
+                    <!--end:: Widgets/Stats2-1 -->
+                </div>
+                <div class="col-md-12 col-lg-12 col-xl-4">
+                    <!--begin:: Widgets/Stats2-1 -->
+                    <div class="kt-widget1">
+                        <div class="kt-widget1__item">
+                            <div class="kt-widget1__info">
+                                <h3 class="kt-widget1__title">Профит Bubbles</h3>
+                            </div>
+                            <span class="kt-widget1__number {{ ($profitBubbles >= 0) ? 'kt-font-success' : 'kt-font-danger' }}">{{ round($profitBubbles, 2) }}<i class="la la-rub"></i></span>
+                        </div>
+                    </div>
+                    <!--end:: Widgets/Stats2-1 -->
                 </div>
             </div>
-        </div>
-
-        <div class="col-md-12 col-lg-6 col-xl-3 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">За 7 дней</div>
-                        <div class="stat-card-value text-danger">
-                           {{ App\Withdraw::query()->whereMonth('created_at', '=', date('m'))->where([['fake', 0], ['created_at', '>=', \Carbon\Carbon::today()->subDays(7)], ['status', 1]])->sum('sum') }} ₽
+            <div class="row row-no-padding row-col-separator-xl">
+                <div class="col-md-12 col-lg-12 col-xl-4">
+                    <!--begin:: Widgets/Stats2-1 -->
+                    <div class="kt-widget1">
+                        <div class="kt-widget1__item">
+                            <div class="kt-widget1__info">
+                                <h3 class="kt-widget1__title">Общий профит</h3>
+                            </div>
+                            <span class="kt-widget1__number {{ ($profitDice + $profitMines + $profitBubbles >= 0) ? 'kt-font-success' : 'kt-font-danger' }}">{{ round($profitDice + $profitMines, 2) }}<i class="la la-rub"></i></span>
                         </div>
                     </div>
-                    <div class="stat-card-icon bg-danger-light">
-                        <i class="flaticon-calendar-with-a-clock-time-tools"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-12 col-lg-6 col-xl-3 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">За месяц</div>
-                        <div class="stat-card-value text-danger">
-                            {{ App\Withdraw::query()->whereMonth('created_at', '=', date('m'))->where([['fake', 0], ['status', 1]])->sum('sum') }} ₽
-                        </div>
-                    </div>
-                    <div class="stat-card-icon bg-danger-light">
-                        <i class="flaticon2-calendar-1"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-12 col-lg-6 col-xl-3 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">За все время</div>
-                        <div class="stat-card-value text-danger">
-                            {{ App\Withdraw::query()->where([['fake', 0], ['status', 1]])->sum('sum') }} ₽
-                        </div>
-                    </div>
-                    <div class="stat-card-icon bg-danger-light">
-                        <i class="flaticon-graph"></i>
-                    </div>
+                    <!--end:: Widgets/Stats2-1 -->
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Row 3: General Stats -->
-    <h5 class="mb-3 mt-2" style="color: var(--text-secondary); font-weight: 600;">Общее</h5>
     <div class="row">
-        <div class="col-md-12 col-lg-6 col-xl-4 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">Всего пользователей</div>
-                        <div class="stat-card-value text-primary">
-                             {{ App\User::query()->count('id') }}
-                        </div>
-                    </div>
-                    <div class="stat-card-icon bg-primary-light">
-                        <i class="flaticon2-user"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-12 col-lg-6 col-xl-4 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">Заявки на вывод</div>
-                        <div class="stat-card-value text-warning">
-                            {{ App\Withdraw::query()->where('status', 0)->sum('sum') }} ₽
-                        </div>
-                    </div>
-                    <div class="stat-card-icon bg-warning-light">
-                        <i class="flaticon-time-2"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-12 col-lg-6 col-xl-4 mb-4">
-            <div class="stat-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div>
-                        <div class="stat-card-title">Баланс FreeKassa</div>
-                        <div class="stat-card-value text-info">
-                            <span id="fkBal"><i class="fa fa-spinner fa-spin" style="font-size: 20px;"></i></span>
-                        </div>
-                    </div>
-                    <div class="stat-card-icon bg-primary-light">
-                        <i class="flaticon2-protected"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Row 4: Game Profit -->
-    <h5 class="mb-3 mt-2" style="color: var(--text-secondary); font-weight: 600;">Профит игр</h5>
-    <div class="row">
-        <div class="col-md-12 col-lg-12 col-xl-4 mb-4">
-            <div class="stat-card">
-                <div class="stat-card-title">Профит Dice</div>
-                <div class="stat-card-value {{ ($profitDice >= 0) ? 'text-success' : 'text-danger' }}">
-                    {{ round($profitDice, 2) }} ₽
-                </div>
-            </div>
-        </div>
-        <div class="col-md-12 col-lg-12 col-xl-4 mb-4">
-            <div class="stat-card">
-                <div class="stat-card-title">Профит Mines</div>
-                <div class="stat-card-value {{ ($profitMines >= 0) ? 'text-success' : 'text-danger' }}">
-                    {{ round($profitMines, 2) }} ₽
-                </div>
-            </div>
-        </div>
-        <div class="col-md-12 col-lg-12 col-xl-4 mb-4">
-            <div class="stat-card">
-                <div class="stat-card-title">Профит Bubbles</div>
-                <div class="stat-card-value {{ ($profitBubbles >= 0) ? 'text-success' : 'text-danger' }}">
-                    {{ round($profitBubbles, 2) }} ₽
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Row 5: Charts -->
-    <div class="row mt-3">
         <div class="col-xl-6">
-            <div class="chart-container">
-                <div class="chart-header">
-                    <div class="chart-title">Регистрации (текущий месяц)</div>
+            <div class="kt-portlet kt-portlet--height-fluid">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title">
+                            График регистраций за текущий месяц
+                        </h3>
+                    </div>
                 </div>
-                <div style="height:250px;">
-                    <canvas id="authChart"></canvas>
+                <div class="kt-portlet__body kt-portlet__body--fluid">
+                    <div class="kt-widget12">
+                        <div class="kt-widget12__chart" style="height:250px;">
+                            <canvas id="authChart"></canvas>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-xl-6">
-            <div class="chart-container">
-                <div class="chart-header">
-                    <div class="chart-title">Пополнения (текущий месяц)</div>
+            <div class="kt-portlet kt-portlet--height-fluid">
+                <div class="kt-portlet__head">
+                    <div class="kt-portlet__head-label">
+                        <h3 class="kt-portlet__head-title">
+                            График пополнений за текущий месяц
+                        </h3>
+                    </div>
                 </div>
-                <div style="height:250px;">
-                    <canvas id="depsChart"></canvas>
+                <div class="kt-portlet__body kt-portlet__body--fluid">
+                    <div class="kt-widget12">
+                        <div class="kt-widget12__chart" style="height:250px;">
+                            <canvas id="depsChart"></canvas>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -254,46 +417,6 @@
 
 <script>
 $(document).ready(function() {
-    // Shared chart options
-    const commonOptions = {
-        legend: { display: false },
-        maintainAspectRatio: false,
-        tooltips: {
-            backgroundColor: '#1e293b',
-            titleFontColor: '#fff',
-            bodyFontColor: '#cbd5e1',
-            cornerRadius: 8,
-            xPadding: 12,
-            yPadding: 12,
-            displayColors: false,
-            intersect: false,
-            mode: 'index'
-        },
-        scales: {
-            yAxes: [{
-                ticks: {
-                    beginAtZero: true,
-                    fontColor: '#94a3b8',
-                    padding: 10
-                },
-                gridLines: { 
-                    color: "#f1f5f9",
-                    zeroLineColor: '#f1f5f9',
-                    drawBorder: false
-                }
-            }],
-            xAxes: [{
-                ticks: {
-                    fontColor: '#94a3b8',
-                    padding: 10
-                },
-                gridLines: {
-                    display: false
-                }
-            }]
-        }
-    };
-
     $.ajax({
         method: 'POST',
         url: '/admin/getUserByMonth',
@@ -308,37 +431,89 @@ $(document).ready(function() {
                     users.push(data.count);
                 });
 
-                var ctx = document.getElementById(authChart).getContext("2d");
-                
-                // Gradient
-                var gradient = ctx.createLinearGradient(0, 0, 0, 400);
-                gradient.addColorStop(0, 'rgba(59, 130, 246, 0.2)');
-                gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+                var lineCh = document.getElementById(authChart).getContext("2d");
 
-                new Chart(ctx, {
+                var chart = new Chart(lineCh, {
                     type: 'line',
                     data: {
                         labels: months,
                         datasets: [{
-                            label: "Пользователей",
-                            tension: 0.4,
-                            backgroundColor: gradient,
-                            borderColor: '#3b82f6',
-                            borderWidth: 2,
-                            pointRadius: 4,
-                            pointBackgroundColor: '#3b82f6',
-                            pointBorderColor: '#fff',
+                            label: "",
+                            tension:0.4,
+                            backgroundColor: 'transparent',
+                            borderColor: '#2c80ff',
+                            pointBorderColor: "#2c80ff",
+                            pointBackgroundColor: "#fff",
                             pointBorderWidth: 2,
                             pointHoverRadius: 6,
+                            pointHoverBackgroundColor: "#fff",
+                            pointHoverBorderColor: "#2c80ff",
+                            pointHoverBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHitRadius: 6,
                             data: users,
                         }]
                     },
-                    options: commonOptions
+                    options: {
+                        legend: {
+                            display: false
+                        },
+                        maintainAspectRatio: false,
+                        tooltips: {
+                            callbacks: {
+                                title: function(tooltipItem, data) {
+                                    return 'Дата : ' + data['labels'][tooltipItem[0]['index']];
+                                },
+                                label: function(tooltipItem, data) {
+                                    return data['datasets'][0]['data'][tooltipItem['index']] + ' чел.' ;
+                                }
+                            },
+                            backgroundColor: '#eff6ff',
+                            titleFontSize: 13,
+                            titleFontColor: '#6783b8',
+                            titleMarginBottom:10,
+                            bodyFontColor: '#9eaecf',
+                            bodyFontSize: 14,
+                            bodySpacing:4,
+                            yPadding: 15,
+                            xPadding: 15,
+                            footerMarginTop: 5,
+                            displayColors: false
+                        },
+                        scales: {
+                            yAxes: [{
+                                ticks: {
+                                    beginAtZero: true,
+                                    fontSize:12,
+                                    fontColor:'#9eaecf',
+                                    stepSize: Math.ceil(users/5)
+                                },
+                                gridLines: {
+                                    color: "#e5ecf8",
+                                    tickMarkLength:0,
+                                    zeroLineColor: '#e5ecf8'
+                                },
+
+                            }],
+                            xAxes: [{
+                                ticks: {
+                                    beginAtZero: true,
+                                    fontSize:12,
+                                    fontColor:'#9eaecf',
+                                    source: 'auto',
+                                },
+                                gridLines: {
+                                    color: "transparent",
+                                    tickMarkLength:20,
+                                    zeroLineColor: '#e5ecf8',
+                                },
+                            }]
+                        }
+                    }
                 });
             }
         }
     });
-
     $.ajax({
         method: 'POST',
         url: '/admin/getDepsByMonth',
@@ -353,32 +528,84 @@ $(document).ready(function() {
                     deps.push(data.sum);
                 });
 
-                var ctx = document.getElementById(depsChart).getContext("2d");
+                var lineCh = document.getElementById(depsChart).getContext("2d");
 
-                // Gradient
-                var gradient = ctx.createLinearGradient(0, 0, 0, 400);
-                gradient.addColorStop(0, 'rgba(16, 185, 129, 0.2)');
-                gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
-
-                new Chart(ctx, {
+                var chart = new Chart(lineCh, {
                     type: 'line',
                     data: {
                         labels: months,
                         datasets: [{
-                            label: "Сумма",
-                            tension: 0.4,
-                            backgroundColor: gradient,
-                            borderColor: '#10b981',
-                            borderWidth: 2,
-                            pointRadius: 4,
-                            pointBackgroundColor: '#10b981',
-                            pointBorderColor: '#fff',
+                            label: "",
+                            tension:0.4,
+                            backgroundColor: 'transparent',
+                            borderColor: '#2c80ff',
+                            pointBorderColor: "#2c80ff",
+                            pointBackgroundColor: "#fff",
                             pointBorderWidth: 2,
                             pointHoverRadius: 6,
+                            pointHoverBackgroundColor: "#fff",
+                            pointHoverBorderColor: "#2c80ff",
+                            pointHoverBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHitRadius: 6,
                             data: deps,
                         }]
                     },
-                    options: commonOptions
+                    options: {
+                        legend: {
+                            display: false
+                        },
+                        maintainAspectRatio: false,
+                        tooltips: {
+                            callbacks: {
+                                title: function(tooltipItem, data) {
+                                    return 'Дата : ' + data['labels'][tooltipItem[0]['index']];
+                                },
+                                label: function(tooltipItem, data) {
+                                    return data['datasets'][0]['data'][tooltipItem['index']] + ' руб.' ;
+                                }
+                            },
+                            backgroundColor: '#eff6ff',
+                            titleFontSize: 13,
+                            titleFontColor: '#6783b8',
+                            titleMarginBottom:10,
+                            bodyFontColor: '#9eaecf',
+                            bodyFontSize: 14,
+                            bodySpacing:4,
+                            yPadding: 15,
+                            xPadding: 15,
+                            footerMarginTop: 5,
+                            displayColors: false
+                        },
+                        scales: {
+                            yAxes: [{
+                                ticks: {
+                                    beginAtZero:true,
+                                    fontSize:12,
+                                    fontColor:'#9eaecf',
+                                    stepSize: Math.ceil(deps/5)
+                                },
+                                gridLines: {
+                                    color: "#e5ecf8",
+                                    tickMarkLength:0,
+                                    zeroLineColor: '#e5ecf8'
+                                },
+
+                            }],
+                            xAxes: [{
+                                ticks: {
+                                    fontSize:12,
+                                    fontColor:'#9eaecf',
+                                    source: 'auto',
+                                },
+                                gridLines: {
+                                    color: "transparent",
+                                    tickMarkLength:20,
+                                    zeroLineColor: '#e5ecf8',
+                                },
+                            }]
+                        }
+                    }
                 });
             }
         }

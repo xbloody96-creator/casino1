@@ -2,11 +2,14 @@
     <div>
         <Ellipsis v-if="isLoading" />
         <div class="container p-0" v-else>
-            <BonusList 
+            <a href="https://vk.com/lucker_vk?w=wall-221574756_34" target="_blank">
+                <img style="zoom:0.8;border-radius:88px;padding:0;padding-bottom:20px" src="/assets/image/repostpic.png" class="content-body col-12">
+            </a>
+            <BonusList
                 :bonus="bonus"
                 :onetime="onetime"
             />
-            <RepostBonus 
+            <RepostBonus
                 :total="repostInfo.total"
                 :levels="repostInfo.levels"
                 :bonusBalance="repostInfo.bonusBalance"
@@ -41,6 +44,11 @@ export default {
                     active: null
                 },
                 daily: {
+                    finishAt: null,
+                    finishView: null,
+                    active: null
+                },
+                hourly: {
                     finishAt: null,
                     finishView: null,
                     active: null

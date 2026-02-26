@@ -8,10 +8,8 @@ use App\User;
 use App\BonusLevel;
 use App\Withdraw;
 use App\Payment;
-use App\Rank;
 use App\Promocode;
 use App\PromocodeActivation;
-use App\Transaction;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -40,18 +38,14 @@ class AdminController extends Controller
             break;
 
             case 'promocodes':
-                $promocodes = Promocode::query()
+                $promocodes = Promocode::where('name', '!=', '')
                     ->leftJoin('promocode_activations', function ($join) {
                         $join->on('promocodes.id', '=', 'promocode_activations.promo_id');
                     })
-                    ->select('promocodes.*', DB::raw('count(promocode_activations.id) as activated'))
+                    ->select('promocodes.id', 'promocodes.name', 'promocodes.sum', 'promocodes.activation', 'promocodes.wager', 'promocodes.type', 'promocodes.end_time', DB::raw('count(promocode_activations.id) as activated'))
                     ->groupBy('promocodes.id');
 
                 return Datatables::of($promocodes)->make(true);
-            break;
-
-            case 'ranks':
-                return datatables(Rank::query())->toJson();
             break;
             
             case 'bonus':
@@ -61,23 +55,15 @@ class AdminController extends Controller
             case 'withdraws':
                 $withdraws = Withdraw::where('status', $request->status)
                     ->join('users', 'users.id', '=', 'withdraws.user_id')
-                    ->select('users.id as user_id', 'users.username as username', 'users.is_youtuber as youtuber', 'withdraws.*')
+                    ->select('users.id as user_id', 'users.username as username', 'withdraws.*')
+                    ->where('users.is_youtuber', '<', 1)
                     ->get();
 
                 return Datatables::of($withdraws)->make(true);
             break;
 
-            case 'transactions':
-                $transactions = Transaction::where('user_id', $request->user_id)
-                    ->join('users', 'users.id', '=', 'transactions.user_id')
-                    ->select('users.id as user_id', 'users.username as username', 'transactions.*')
-                    ->get();
-
-                return Datatables::of($transactions)->make(true);
-            break;
-
             case 'deposits':
-                $deposits = Payment::where('status', 1)->where('fake', 0)
+                $deposits = Payment::where('status', 1)
                     ->join('users', 'users.id', '=', 'payments.user_id')
                     ->select('users.id as user_id', 'users.username as username', 'payments.*')
                     ->get();

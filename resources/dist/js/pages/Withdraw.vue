@@ -1,52 +1,41 @@
 <template>
     <div>
-        <Ellipsis v-if="isLoading"/>
-        <div class="content cards col-12 p-0" v-if="!isLoading">
-            <div class="card-header"><span>Заказать выплату</span></div>
+        <div class="content">
+        <div class="cards col-12 p-0">
+            <div class="card-header rows" style="padding: 0;">
+                <span class="col-6 wallet-btns" @click="$root.$emit('open', 'payment')">Пополнить</span>
+                <span class="col-6 wallet-btns isActive">Вывести</span>
+            </div>
+            <br>
+            <h6 style="text-align: center;">Отыгрыш в Wheel и Mines 100% [От 2 до 5 мин - 10%], в Dice, ALL IN и Bubbles 10%</h6>
             <div class="pt-4 pb-4 col-12">
                 <div class="withdraw container">
                     <div class="col-6 p-0">
                         <div class="inbox">
                             <div class="rows">
-                                <div 
-                                    class="pay-box" 
+                                <div
+                                    class="pay-box"
                                     :class="[system == 'qiwi' ? 'isActive' : '']"
                                     @click="system = 'qiwi'"
                                 >
                                     <img src="/assets/image/qiwi.png" class="pay-img" />
                                     <div class="pay-title">Qiwi</div>
                                 </div>
-                                <div 
-                                    class="pay-box" 
+                                <div
+                                    class="pay-box"
+                                    :class="[system == 'fk' ? 'isActive' : '']"
+                                    @click="system = 'fk'"
+                                >
+                                    <img src="/assets/image/fk.svg" style="width: 120px;" class="pay-img" />
+                                    <div class="pay-title">FK Wallet</div>
+                                </div>
+                                <div
+                                    class="pay-box"
                                     :class="[system == 'card' ? 'isActive' : '']"
                                     @click="system = 'card'"
                                 >
                                     <img src="/assets/image/card.png" class="pay-img" />
                                     <div class="pay-title">Карта</div>
-                                </div>
-                                <!--<div 
-                                    class="pay-box" 
-                                    :class="[system == 'sbp' ? 'isActive' : '']"
-                                    @click="system = 'sbp'"
-                                >
-                                    <img src="/assets/image/sbp.png" class="pay-img" />
-                                    <div class="pay-title">СБП</div>
-                                </div>-->
-                                <div 
-                                    class="pay-box" 
-                                    :class="[system == 'fk' ? 'isActive' : '']"
-                                    @click="system = 'fkwallet'"
-                                >
-                                    <img src="/assets/image/fkwallet.png" class="pay-img" />
-                                    <div class="pay-title">FK Wallet</div>
-                                </div>
-                                <div 
-                                    class="pay-box" 
-                                    :class="[system == 'trc20' ? 'isActive' : '']"
-                                    @click="system = 'trc20'"
-                                >
-                                    <img src="/assets/image/trc20.png" class="pay-img" />
-                                    <div class="pay-title">Tether TRC20</div>
                                 </div>
                             </div>
                         </div>
@@ -54,18 +43,18 @@
                             <label>
                                 {{ systemGet.title }}
                                 <span class="text-danger">*</span>
-                            </label> 
-                            <input 
-                                type="text" 
-                                :placeholder="systemGet.placeholder" 
-                                class="form-control" 
+                            </label>
+                            <input
+                                type="text"
+                                :placeholder="systemGet.placeholder"
+                                class="form-control"
                                 v-model="wallet"
                             />
                             <div class="ww-3" @click="showPurse = !showPurse">...</div>
-                            
+
                             <div class="cards accor" v-if="showPurse">
-                                <button 
-                                    class="amount-number-with flex" 
+                                <button
+                                    class="amount-number-with flex"
                                     v-for="item in unq"
                                     :key="item"
                                     @click="selectPurse(item.id)"
@@ -78,55 +67,27 @@
                                 <div class="col-12 amount-number-with p-2" v-if="unq.length == 0">У вас нет шаблонов.</div>
                             </div>
                         </div>
-                        <!--<div class="form-group mt-3 position-relative">
-                            <label>
-                                Банк 
-                                <span class="text-danger">*</span>
-                            </label>
-                            <input 
-                                type="text" 
-                                placeholder="Выберите банк"
-                                class="form-control"
-                            >
-                            <div class="ww-3" @click="showPurseBank = !showPurseBank">...</div>
-                            
-                            <div class="cards accor" v-if="showPurseBank">
-                                <button 
-                                    class="amount-number-with flex" 
-                                    v-for="item in unq"
-                                    :key="item"
-                                    @click="selectPurse(item.id)"
-                                >
-                                    <div class="system_wallet">
-                                        <img :src="'/assets/image/' + item.system + '.png'" />
-                                    </div>
-                                    <span>{{ item.wallet }}</span>
-                                </button>
-                                <div class="col-12 amount-number-with p-2" v-if="unq.length == 0">У вас нет шаблонов.</div>
-                            </div>
-                        </div>-->
                         <div class="form-group">
                             <label>
-                                Сумма 
+                                Сумма
                                 <span class="text-danger">*</span>
-                            </label> 
-                            <input 
-                                type="number" 
-                                placeholder="Введите сумму" 
-                                class="form-control" 
+                            </label>
+                            <input
+                                type="number"
+                                placeholder="Введите сумму"
+                                class="form-control"
                                 v-model="amount"
                             />
                         </div>
-                        <div class="flex flex-bottom">
+                        <div class="flex">
                             <div class="withdraw_info">
-                                <div>К зачислению: <strong>{{ (amount * ((100 - $root.user.rank.comission) / 100)).toFixed(2) }}</strong></div>
-                                <div>Комиссия: <strong>{{ parseFloat($root.user.rank.comission).toFixed(2) }}%</strong></div>
+                                <div>К зачислению: <strong>{{ (amount * ((100 - systemGet.comissia) / 100)).toFixed(2) }}</strong></div>
+                                <div>Комиссия: <strong>{{ parseFloat(systemGet.comissia).toFixed(2) }}%</strong></div>
                             </div>
-                            <div>Лимит одной выплаты: <strong>{{ systemGet.min }}</strong> ₽ - <strong>{{ systemGet.max }}</strong> ₽</div>
                         </div>
                         <div class="rows with-form-bottom">
-                            <button 
-                                class="button blue" 
+                            <button
+                                class="button blue"
                                 style="margin: 10px auto 0px; width: 100%;"
                                 @click="create"
                             >
@@ -171,7 +132,7 @@
                             <img :src="'/assets/image/' + withdraw.system + '.png'" />
                         </td>
                         <td>{{ parseFloat(withdraw.sumWithCom).toFixed(2) }}</td>
-                        <td :class="[wallet == 'hide' ? 'hide' : '']">{{ withdraw.wallet }}</td>
+                        <td class="">{{ withdraw.wallet }}</td>
 
                         <td class="expect text-warning" v-if="withdraw.status == 0">
                             <span @click="returnWithdraw(withdraw.id)">Отменить</span>
@@ -186,6 +147,7 @@
                 </tbody>
             </table>
         </div>
+            </div>
     </div>
 </template>
 
@@ -200,7 +162,6 @@ export default {
             isLoading: true,
             withdraws: [],
             showPurse: false,
-            showPurseBank: false,
             amount: null,
             wallet: null,
             systems: [
@@ -208,40 +169,18 @@ export default {
                     sys: "qiwi",
                     comissia: 10,
                     placeholder: "Номер кошелька +7XXXXXXXXX",
-                    min: 500,
-                    max: 5000,
                     title: "QIWI кошелек"
-                }, 
+                },
                 {
-                    sys: "fkwallet",
+                    sys: "fk",
                     comissia: 10,
                     placeholder: "Номер кошелька FXXXXXXX",
-                    min: 200,
-                    max: 5000,
                     title: "FK кошелек"
-                }, 
-                {
-                    sys: "sbp",
-                    comissia: 10,
-                    placeholder: "Номер кошелька +7XXXXXXXXX",
-                    min: 1500,
-                    max: 10000,
-                    title: "СБП номер"
-                }, 
-                {
-                    sys: "trc20",
-                    comissia: 10,
-                    placeholder: "Номер кошелька 0xXXXXX",
-                    min: 3000,
-                    max: 15000,
-                    title: "Tether TRC20 кошелек"
-                }, 
+                },
                 {
                     sys: "card",
                     comissia: 10,
                     placeholder: "Номер карты",
-                    min: 1500,
-                    max: 15000,
                     title: "Номер карты"
                 }
             ],
@@ -300,12 +239,12 @@ export default {
                     })
                 }
 
-                this.withdraws = this.withdraws.map(item => 
+                this.withdraws = this.withdraws.map(item =>
                     item.id !== id
                         ? item
                         : {...item, status: 2}
                 )
-                
+
                 this.$root.user.balance = data.balance
             })
         },
@@ -341,22 +280,6 @@ export default {
 <style scoped>
 td {
     max-width: 100px;
-    word-break: break-all;
-}
-/* Mobile table fix for long wallet addresses */
-@media (max-width: 768px) {
-    table {
-        font-size: 12px;
-    }
-    td, th {
-        padding: 6px 4px;
-    }
-    td:nth-child(3) {
-        max-width: 80px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
 }
 .card-header {
     text-align: center;
@@ -380,9 +303,6 @@ table {
 .accor,
 .ww-3 {
     position: absolute;
-}
-.withdraw .flex-bottom {
-    flex-wrap: wrap;
 }
 .accor {
     border-bottom-left-radius: 10px;
@@ -434,9 +354,5 @@ table {
 }
 .text-warning > span {
     cursor: pointer
-}
-.withdraw .rows {
-    flex-wrap: wrap;
-    gap: 10px;
 }
 </style>

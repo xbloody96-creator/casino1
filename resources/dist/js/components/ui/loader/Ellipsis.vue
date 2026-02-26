@@ -27,7 +27,7 @@
 .lds-ellipsis div {
     -webkit-animation-timing-function: cubic-bezier(0, 1, 1, 0);
     animation-timing-function: cubic-bezier(0, 1, 1, 0);
-    background: #2053f4;
+    background: #5983b4;
     border-radius: 50%;
     height: 13px;
     position: absolute;
