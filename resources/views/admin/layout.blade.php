@@ -34,7 +34,7 @@
         <script src="/dash/js/perfect-scrollbar.min.js" type="text/javascript"></script>
         <script src="/dash/js/scripts.bundle.js" type="text/javascript"></script>
         <script src="/dash/js/datatables.bundle.min.js" type="text/javascript"></script>
-        <script src="/dash/js/adminActions.js?v={{ $settings->file_version }}" type="text/javascript"></script>
+        <script src="/dash/js/adminActions.js?v={{ $settings->file_version ?? 1 }}" type="text/javascript"></script>
     </head>
     <body class="kt-header--fixed kt-header-mobile--fixed kt-subheader--fixed kt-subheader--enabled kt-subheader--solid kt-aside--enabled kt-aside--fixed kt-page--loading">
         <div id="kt_header_mobile" class="kt-header-mobile  kt-header-mobile--fixed ">
@@ -85,7 +85,7 @@
                                     <h4 class="kt-menu__section-text">Управление сайтом</h4>
                                     <i class="kt-menu__section-icon flaticon-more-v2"></i>
                                 </li>
-                                <li class="kt-menu__item {{ Request::is('admin/users*') ? 'kt-menu__item--active' : '' || Request::is('admin/user/*') ? 'kt-menu__item--active' : '' }}" aria-haspopup="true">
+                                <li class="kt-menu__item {{ Request::is('admin/users*') || Request::is('admin/user/*') ? 'kt-menu__item--active' : '' }}" aria-haspopup="true">
                                     <a href="/admin/users" class="kt-menu__link">
                                         <span class="kt-menu__link-icon">
                                             <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1" class="kt-svg-icon">
@@ -184,9 +184,7 @@
                                         </span>
                                         <span class="kt-menu__link-text">Выплаты</span>
 
-                                        <span class="btn-sm btn-success" style="margin-top: -2px;">{{
-                                        \App\Withdraw::where([['is_youtuber', 0], ['status', 0]])->count()
-                                        }}</span>
+                                        <span class="btn-sm btn-success" style="margin-top: -2px;">{{ \App\Withdraw::where([['is_youtuber', 0], ['status', 0]])->count() }}</span>
                                     </a>
                                 </li>
                                 <li class="kt-menu__item {{ Request::is('admin/bonus') ? 'kt-menu__item--active' : '' }}" aria-haspopup="true">
@@ -242,17 +240,17 @@
                                 <div class="kt-header__topbar-wrapper" data-toggle="dropdown" data-offset="0px,0px">
                                     <div class="kt-header__topbar-user">
                                         <span class="kt-header__topbar-welcome kt-hidden-mobile">Привет,</span>
-                                        <span class="kt-header__topbar-username kt-hidden-mobile">{{$u->username}}</span>
+                                        <span class="kt-header__topbar-username kt-hidden-mobile">{{ $u->username ?? 'Admin' }}</span>
                                     </div>
                                 </div>
                                 <div class="dropdown-menu dropdown-menu-fit dropdown-menu-right dropdown-menu-anim dropdown-menu-top-unround dropdown-menu-xl">
                                     <div class="kt-user-card kt-user-card--skin-dark kt-notification-item-padding-x" style="background-image: url(/dash/img/bg-1.jpg)">
                                         <div class="kt-user-card__name">
-                                            {{$u->username}}
+                                            {{ $u->username ?? 'Admin' }}
                                         </div>
                                     </div>
                                     <div class="kt-notification">
-                                        <a href="/admin/users/edit/{{$u->id}}" class="kt-notification__item">
+                                        <a href="/admin/users/edit/{{ $u->id ?? 1 }}" class="kt-notification__item">
                                             <div class="kt-notification__item-icon">
                                                 <i class="flaticon2-calendar-3 kt-font-success"></i>
                                             </div>
@@ -333,7 +331,7 @@
                         response.list.map((item, index) => {
                             textareaValue += item.username + '(id:' + item.id + ')';
                             if (index !== response.list.length - 1) {
-                                textareaValue += '\n'; // добавить перенос строки между каждым результатом
+                                textareaValue += '\n';
                             }
                         });
 

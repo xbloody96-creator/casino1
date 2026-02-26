@@ -13,9 +13,10 @@
         "fruitcake/laravel-cors": "^1.0",
         "guzzlehttp/guzzle": "^6.3",
         "laravel/framework": "^7.0",
+        "laravel/socialite": "^5.12",
         "laravel/tinker": "^2.0",
         "predis/predis": "^1.1",
-        "socialiteproviders/vkontakte": "^4.2",
+        "socialiteproviders/vkontakte": "^5.0",
         "yajra/laravel-datatables-oracle": "^9.0"
     },
     "require-dev": {

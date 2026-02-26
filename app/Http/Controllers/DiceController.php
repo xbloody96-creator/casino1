@@ -12,7 +12,7 @@ use App\User;
 use App\Game;
 use App\Setting;
 use App\Profit;
-use App\Action;
+use App\GameHistory;
 use Auth;
 use DB;
 
@@ -141,6 +141,20 @@ class DiceController extends Controller
             'type' => $isWin ? 'win' : 'lose',
             'fake' => 0
         ]);
+
+        // ========== СОХРАНЕНИЕ В ИСТОРИЮ ==========
+        try {
+            GameHistory::create([
+                'user_id' => $this->user->id,
+                'game_type' => 'Dice',
+                'bet_amount' => $bet,
+                'win_amount' => $isWin ? $win : 0,
+                'result' => $isWin ? 'win' : 'lose'
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Ошибка сохранения истории Dice: ' . $e->getMessage());
+        }
+        // ==========================================
 
         DB::commit();
 

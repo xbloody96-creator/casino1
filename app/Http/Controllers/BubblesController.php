@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Redis;
 
 use App\User;
 use App\Profit;
-use App\Action;
+use App\GameHistory;
 use DB;
 
 class BubblesController extends Controller
@@ -110,6 +110,21 @@ class BubblesController extends Controller
 
                 $text = 'Выпало ' . number_format($coef, 2, '.', '');
             }
+
+            // ========== СОХРАНЕНИЕ В ИСТОРИЮ ==========
+            try {
+                $result = $isWin ? 'win' : 'lose';
+                GameHistory::create([
+                    'user_id' => $user->id,
+                    'game_type' => 'Bubbles',
+                    'bet_amount' => $bet,
+                    'win_amount' => $isWin ? $win + $bet : 0,
+                    'result' => $result
+                ]);
+            } catch (\Exception $e) {
+                \Log::error('Ошибка сохранения истории Bubbles: ' . $e->getMessage());
+            }
+            // ==========================================
 
             DB::commit();
         } catch(\Exception $e) {

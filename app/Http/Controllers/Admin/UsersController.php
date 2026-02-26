@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\User;
-use App\Action;
 use App\ReferralProfit;
 use Illuminate\Http\Request;
-use Request as Req;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -32,16 +30,61 @@ class UsersController extends Controller
         if (!$user) {
             return redirect()->back()->with('error', 'Пользователь не найден!');
         }
-        //$logs = Action::where('user_id', $user->id)->get();
 
+        // Получаем историю баланса из кэша
         $cashe_hist_user = \Cache::get('user.'.$id.'.historyBalance') ?? '[]';
         $cashe_hist_user = json_decode($cashe_hist_user);
         if(count($cashe_hist_user) > 0){
             $cashe_hist_user = array_reverse($cashe_hist_user);
         }
-            
-
         $logs = $cashe_hist_user;
+
+        // УМНЫЙ ЗАПРОС: определяем реальные поля в таблице
+        try {
+            // Пробуем разные варианты названий полей
+            $refs = collect([]);
+            
+            // Вариант 1: если есть поле 'user_id'
+            if (\Schema::hasColumn('referral_profits', 'user_id')) {
+                $refs = ReferralProfit::where('user_id', $user->id)
+                    ->orderBy('created_at', 'desc')
+                    ->get();
+            }
+            // Вариант 2: если есть поле 'referral_id'
+            elseif (\Schema::hasColumn('referral_profits', 'referral_id')) {
+                $refs = ReferralProfit::where('referral_id', $user->id)
+                    ->orderBy('created_at', 'desc')
+                    ->get();
+            }
+            // Вариант 3: если есть поле 'referrer_id'
+            elseif (\Schema::hasColumn('referral_profits', 'referrer_id')) {
+                $refs = ReferralProfit::where('referrer_id', $user->id)
+                    ->orderBy('created_at', 'desc')
+                    ->get();
+            }
+            // Вариант 4: если есть поле 'from_user_id'
+            elseif (\Schema::hasColumn('referral_profits', 'from_user_id')) {
+                $refs = ReferralProfit::where('from_user_id', $user->id)
+                    ->orderBy('created_at', 'desc')
+                    ->get();
+            }
+        } catch (\Exception $e) {
+            // Если таблицы нет вообще - просто пустая коллекция
+            $refs = collect([]);
+            \Log::warning('Referral profits table error: ' . $e->getMessage());
+        }
+
+        // Получаем мультиаккаунты (пользователей с тем же IP или fingerprint)
+        $mults = User::query()
+            ->where(function($query) use ($user) {
+                $query->orWhere('used_ip', $user->used_ip)
+                      ->orWhere('created_ip', $user->created_ip)
+                      ->orWhere('fingerprint', $user->fingerprint);
+            })
+            ->where('id', '!=', $user->id)
+            ->limit(10)
+            ->get();
+
         return view('admin.users.edit', compact('user', 'refs', 'mults', 'logs'));
     }
 

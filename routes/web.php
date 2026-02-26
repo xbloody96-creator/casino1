@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 
 Route::post('/payment/fkfkfk', 'PaymentController@handle');
 Route::post('/payment/aaio/handle', 'PaymentController@handleAaio');
@@ -12,6 +13,19 @@ Route::post('/payment/aaio/handle', 'PaymentController@handleAaio');
 Route::get('/r/{unique_id}', 'ReferralController@setReferral');
 
 Route::post('/vk/handle', 'UserController@repostVK');
+
+// ========== ПУБЛИЧНЫЙ API (без авторизации) ==========
+Route::get('/api/recent-games', function() {
+    try {
+        $games = \App\GameHistory::with('user')
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+        return response()->json($games);
+    } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+});
 
 Route::group(['prefix' => 'api', 'middleware' => 'secretKey'], function () {
     Route::post('/getTimer', function() {
@@ -140,7 +154,7 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => 'auth
 
         Route::group(['prefix' => 'antiminus'], function () {
             Route::get('/', 'AntiminusController@index')->name('admin.antiminus');
-            Route::post('/', 'AntiminusController@save');
+            Route::post('/', 'AntiminusController@save')->name('admin.antiminus.save');
         });
 
         Route::group(['prefix' => 'withdraws'], function () {
@@ -166,4 +180,150 @@ Route::group(['prefix' => 'admin', 'namespace' => 'Admin', 'middleware' => 'auth
     });
 });
 
+// ========== ТЕСТОВЫЙ ВХОД (ТОЛЬКО ДЛЯ РАЗРАБОТКИ) ==========
+Route::get('/dev/login/{id}', function($id) {
+    // Проверяем, что режим отладки включён
+    if (config('app.debug') !== true) {
+        abort(404);
+    }
+
+    // Ищем пользователя по ID
+    $user = App\User::find($id);
+
+    // Если нашли - логиним
+    if ($user) {
+        Auth::login($user, true);
+        return redirect('/')->with('success', '✅ Тестовый вход выполнен!');
+    }
+
+    // Если пользователь не найден
+    return redirect('/')->with('error', '❌ Пользователь с ID ' . $id . ' не найден');
+})->where('id', '[0-9]+');
+// ========== КОНЕЦ ТЕСТОВОГО ВХОДА ==========
+
+// ===== API ДЛЯ ПРОФИЛЯ =====
+use Illuminate\Http\Request;
+
+// Получение данных профиля
+Route::get('/api/user/profile', function() {
+    $user = auth()->user();
+    
+    if (!$user) {
+        return response()->json(['error' => 'Не авторизован'], 401);
+    }
+    
+    // Получаем статистику игр
+    $games = \App\GameHistory::where('user_id', $user->id)->get();
+    $totalGames = $games->count();
+    $totalWins = $games->where('result', 'win')->count();
+    $totalWinAmount = $games->sum('win_amount');
+    
+    // Лучшие результаты
+    $bestDice = 0;
+    $bestMines = 0;
+    $bestWheel = 0;
+    $bestBubbles = 0;
+    
+    foreach ($games as $game) {
+        if ($game->win_amount > 0) {
+            $coeff = $game->win_amount / $game->bet_amount;
+            switch ($game->game_type) {
+                case 'Dice':
+                    if ($coeff > $bestDice) $bestDice = $coeff;
+                    break;
+                case 'Mines':
+                    if ($coeff > $bestMines) $bestMines = $coeff;
+                    break;
+                case 'Wheel':
+                    if ($coeff > $bestWheel) $bestWheel = $coeff;
+                    break;
+                case 'Bubbles':
+                    if ($coeff > $bestBubbles) $bestBubbles = $coeff;
+                    break;
+            }
+        }
+    }
+    
+    return response()->json([
+        'username' => $user->username,
+        'avatar' => $user->avatar,
+        'joined' => $user->created_at->format('d.m.Y'),
+        'balance' => $user->balance,
+        'totalGames' => $totalGames,
+        'totalWins' => $totalWins,
+        'totalWin' => $totalWinAmount,
+        'bestDice' => round($bestDice, 2),
+        'bestMines' => round($bestMines, 2),
+        'bestWheel' => round($bestWheel, 2),
+        'bestBubbles' => round($bestBubbles, 2)
+    ]);
+})->middleware('auth');
+
+// Обновление ника
+Route::post('/api/user/update-username', function(Request $request) {
+    $user = auth()->user();
+    if (!$user) {
+        return response()->json(['success' => false, 'message' => 'Не авторизован'], 401);
+    }
+    
+    $username = $request->username;
+    if (strlen($username) < 3 || strlen($username) > 20) {
+        return response()->json(['success' => false, 'message' => 'Ник должен быть от 3 до 20 символов']);
+    }
+    
+    // Проверяем, не занят ли ник
+    $exists = \App\User::where('username', $username)->where('id', '!=', $user->id)->exists();
+    if ($exists) {
+        return response()->json(['success' => false, 'message' => 'Этот ник уже занят']);
+    }
+    
+    $user->username = $username;
+    $user->save();
+    
+    return response()->json(['success' => true]);
+})->middleware('auth');
+
+// Обновление аватарки
+Route::post('/api/user/update-avatar', function(Request $request) {
+    $user = auth()->user();
+    if (!$user) {
+        return response()->json(['success' => false, 'message' => 'Не авторизован'], 401);
+    }
+    
+    if ($request->hasFile('avatar')) {
+        $file = $request->file('avatar');
+        $filename = time() . '_' . $user->id . '.' . $file->getClientOriginalExtension();
+        $path = $file->storeAs('avatars', $filename, 'public');
+        
+        $user->avatar = '/storage/' . $path;
+        $user->save();
+        
+        return response()->json([
+            'success' => true,
+            'avatar_url' => $user->avatar
+        ]);
+    }
+    
+    return response()->json(['success' => false, 'message' => 'Файл не загружен']);
+})->middleware('auth');
+
+// API для получения онлайн с ботами
+Route::get('/api/online-total', function() {
+    $online = App\User::getOnlineCount();
+    return response()->json($online);
+});
+
+// Чат
+Route::get('/api/chat/messages', [App\Http\Controllers\ChatController::class, 'getMessages']);
+Route::post('/api/chat/send', [App\Http\Controllers\ChatController::class, 'sendMessage'])->middleware('auth');
+
+// Главный маршрут (должен быть в самом конце)
 Route::any('/{any}', 'IndexController@index')->where('any', '.*')->name('index');
+
+// VK авторизация
+Route::get('auth/vk', [App\Http\Controllers\Auth\VKController::class, 'redirect'])->name('vk.auth');
+Route::get('auth/vk/callback', [App\Http\Controllers\Auth\VKController::class, 'callback'])->name('vk.callback');
+
+// История игр
+Route::get('/history', [App\Http\Controllers\GameHistoryController::class, 'index'])->name('history');
+Route::get('/history/user/{id}', [App\Http\Controllers\GameHistoryController::class, 'userHistory'])->name('history.user');

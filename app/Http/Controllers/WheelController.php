@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Redis;
 
 use App\User;
 use App\Profit;
-use App\Action;
+use App\GameHistory;
 use Auth;
 use DB;
 
@@ -92,6 +92,21 @@ class WheelController extends Controller
         }
 
         $user->save();
+
+        // ========== СОХРАНЕНИЕ В ИСТОРИЮ ==========
+        try {
+            $result = $coef > 0 ? 'win' : 'lose';
+            GameHistory::create([
+                'user_id' => $user->id,
+                'game_type' => 'Wheel',
+                'bet_amount' => $request->bet,
+                'win_amount' => $coef > 0 ? $request->bet * $coef : 0,
+                'result' => $result
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Ошибка сохранения истории Wheel: ' . $e->getMessage());
+        }
+        // ==========================================
 
         DB::commit();
 

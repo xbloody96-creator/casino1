@@ -12,7 +12,7 @@ use App\User;
 use App\Mine;
 use App\Setting;
 use App\Profit;
-use App\Action;
+use App\GameHistory;
 use Auth;
 use DB;
 
@@ -253,6 +253,20 @@ class MinesController extends Controller
                     $this->profit->increment('bank_mines', $game->amount * ((100 - $this->profit->comission) / 100));
                     $this->profit->increment('earn_mines', $game->amount * ($this->profit->comission) / 100);
                 }
+
+                // ========== СОХРАНЕНИЕ ПРОИГРЫША В ИСТОРИЮ ==========
+                try {
+                    GameHistory::create([
+                        'user_id' => $this->user->id,
+                        'game_type' => 'Mines',
+                        'bet_amount' => $game->amount,
+                        'win_amount' => 0,
+                        'result' => 'lose'
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::error('Ошибка сохранения истории Mines (lose): ' . $e->getMessage());
+                }
+                // ====================================================
             }
 
             $instWin = null;
@@ -309,6 +323,20 @@ class MinesController extends Controller
 
         $user->increment('balance', $totalWin);
         $user->increment('mines', $totalWin - $game->amount);
+
+        // ========== СОХРАНЕНИЕ ВЫИГРЫША В ИСТОРИЮ ==========
+        try {
+            GameHistory::create([
+                'user_id' => $user->id,
+                'game_type' => 'Mines',
+                'bet_amount' => $game->amount,
+                'win_amount' => $totalWin,
+                'result' => 'win'
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Ошибка сохранения истории Mines (win): ' . $e->getMessage());
+        }
+        // ==================================================
 
         DB::commit();
 
