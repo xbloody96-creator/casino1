@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class PromocodeActivation extends Model
 {
-    protected $fillable = [
-        'user_id', 'promo_id'
-    ];
+    protected $table = 'promocode_activations';
+    protected $fillable = ['user_id', 'promocode_id'];
 }

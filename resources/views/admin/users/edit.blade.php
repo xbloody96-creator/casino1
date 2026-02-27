@@ -278,19 +278,29 @@
                 </div>
             </div>
             <div class="kt-portlet__foot">
-                <div class="kt-form__actions">
-                    <button type="submit" class="btn btn-primary">Сохранить</button>
-                    <button type="button" class="btn btn-info" onclick="multiChecker({{$user->id}})">Найти мультиаккаунты</button>
-                    <button type="button" class="btn btn-secondary" onclick="window.location.href = '{{ route('admin.users') }}'">Назад</button>
-                    <div class="sm-btn-control d-flex flex-row">
-                        <button type="button" class="btn btn-danger ml-5 fake" onclick="location.href = '{{ route('admin.users.createFake', ['type' => 'Pay', 'id' => $user->id]) }}'">Добавить пополнение</button>
-                        <button type="button" class="btn btn-danger fake" onclick="location.href = '{{ route('admin.users.createFake', ['type' => 'Payout', 'id' => $user->id]) }}'">Добавить выплату</button>
-                    </div>
-                </div>
-            </div>
-        </form>
+    <div class="kt-form__actions">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <button type="button" class="btn btn-info" onclick="multiChecker({{$user->id}})">Найти мультиаккаунты</button>
+        <button type="button" class="btn btn-secondary" onclick="window.location.href = '{{ route('admin.users') }}'">Назад</button>
+        <div class="sm-btn-control d-flex flex-row">
+            <button type="button" class="btn btn-danger ml-5 fake" onclick="location.href = '{{ route('admin.users.createFake', ['type' => 'Pay', 'id' => $user->id]) }}'">Добавить пополнение</button>
+            <button type="button" class="btn btn-danger fake" onclick="location.href = '{{ route('admin.users.createFake', ['type' => 'Payout', 'id' => $user->id]) }}'">Добавить выплату</button>
+            <!-- КНОПКА УДАЛЕНИЯ -->
+            <button type="button" class="btn btn-dark" style="background: #8b0000; border-color: #8b0000; margin-left: 10px;" onclick="confirmDelete({{$user->id}})">
+                🗑️ Удалить аккаунт
+            </button>
+        </div>
     </div>
 </div>
+
+<script>
+function confirmDelete(userId) {
+    if (confirm('⚠️ ВНИМАНИЕ! Вы уверены, что хотите удалить этого пользователя?\nВсе данные (игры, переводы, чат) будут безвозвратно удалены!')) {
+        window.location.href = '/admin/users/delete/' + userId;
+    }
+}
+</script>
+
 <style>
     @media(max-width: 570px) {
         .ml-5.fake {

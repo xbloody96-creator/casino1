@@ -4,8 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\User;
+use App\Action;
+use App\GameHistory;
+use App\Transfer;
+use App\ChatMessage;
+use App\Payment;
+use App\Withdraw;
+use App\PromocodeActivation;
 use App\ReferralProfit;
+use App\Bonus;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -107,12 +116,73 @@ class UsersController extends Controller
         return redirect('/admin/users/edit/' . $id)->with('success', 'Данные пользователя обновлены!');
     }
 
-    public function delete($id)
-    {
-        User::query()->find($id)->delete();
-
-        return redirect()->back()->with('success', 'Пользователь удален');
+public function delete($id)
+{
+    // Запрещаем удалять самого себя
+    if (auth()->id() == $id) {
+        return redirect()->back()->with('error', 'Нельзя удалить самого себя!');
     }
+
+    $user = User::find($id);
+    
+    if (!$user) {
+        return redirect()->back()->with('error', 'Пользователь не найден');
+    }
+
+    // Начинаем транзакцию
+    DB::beginTransaction();
+    
+    try {
+        // 1. Удаляем историю игр
+        \App\GameHistory::where('user_id', $id)->delete();
+        
+        // 2. Удаляем переводы (если есть таблица)
+        if (\Illuminate\Support\Facades\Schema::hasTable('transfers')) {
+            DB::table('transfers')->where('from_user_id', $id)->orWhere('to_user_id', $id)->delete();
+        }
+        
+        // 3. Удаляем сообщения в чате (если есть таблица)
+        if (\Illuminate\Support\Facades\Schema::hasTable('chat_messages')) {
+            DB::table('chat_messages')->where('user_id', $id)->delete();
+        }
+        
+        // 4. Удаляем платежи
+        if (\Illuminate\Support\Facades\Schema::hasTable('payments')) {
+            DB::table('payments')->where('user_id', $id)->delete();
+        }
+        
+        // 5. Удаляем выводы
+        if (\Illuminate\Support\Facades\Schema::hasTable('withdraws')) {
+            DB::table('withdraws')->where('user_id', $id)->delete();
+        }
+        
+        // 6. Удаляем промокоды (если есть таблица)
+        if (\Illuminate\Support\Facades\Schema::hasTable('promocode_activations')) {
+            DB::table('promocode_activations')->where('user_id', $id)->delete();
+        }
+        
+        // 7. Удаляем реферальные связи - ИСПРАВЛЕНО!
+        if (\Illuminate\Support\Facades\Schema::hasTable('referral_profits')) {
+            // Удаляем записи, где пользователь является реферером (получателем прибыли)
+            DB::table('referral_profits')->where('from_id', $id)->delete();
+            // Удаляем записи, где пользователь является рефералом (приглашённым)
+            DB::table('referral_profits')->where('ref_id', $id)->delete();
+        }
+        
+        // 8. Удаляем самого пользователя
+        $user->delete();
+        
+        DB::commit();
+        
+        return redirect('/admin/users')->with('success', 'Пользователь и все связанные данные удалены');
+        
+    } catch (\Exception $e) {
+        DB::rollback();
+        \Log::error('Ошибка при удалении пользователя: ' . $e->getMessage());
+        return redirect()->back()->with('error', 'Ошибка при удалении: ' . $e->getMessage());
+    }
+}
+
 
     public function checker(Request $request)
     {

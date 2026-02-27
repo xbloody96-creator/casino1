@@ -207,23 +207,23 @@ use Illuminate\Http\Request;
 // Получение данных профиля
 Route::get('/api/user/profile', function() {
     $user = auth()->user();
-    
+
     if (!$user) {
         return response()->json(['error' => 'Не авторизован'], 401);
     }
-    
+
     // Получаем статистику игр
     $games = \App\GameHistory::where('user_id', $user->id)->get();
     $totalGames = $games->count();
     $totalWins = $games->where('result', 'win')->count();
     $totalWinAmount = $games->sum('win_amount');
-    
+
     // Лучшие результаты
     $bestDice = 0;
     $bestMines = 0;
     $bestWheel = 0;
     $bestBubbles = 0;
-    
+
     foreach ($games as $game) {
         if ($game->win_amount > 0) {
             $coeff = $game->win_amount / $game->bet_amount;
@@ -243,8 +243,9 @@ Route::get('/api/user/profile', function() {
             }
         }
     }
-    
+
     return response()->json([
+        'id' => $user->id,  // ← ВОТ ЭТУ СТРОКУ ДОБАВЬ
         'username' => $user->username,
         'avatar' => $user->avatar,
         'joined' => $user->created_at->format('d.m.Y'),
@@ -257,8 +258,7 @@ Route::get('/api/user/profile', function() {
         'bestWheel' => round($bestWheel, 2),
         'bestBubbles' => round($bestBubbles, 2)
     ]);
-})->middleware('auth');
-
+});
 // Обновление ника
 Route::post('/api/user/update-username', function(Request $request) {
     $user = auth()->user();
@@ -312,6 +312,15 @@ Route::get('/api/user/check-auth', function() {
         'authenticated' => Auth::check()
     ]);
 });
+// Джекпот/Рулетка
+Route::get('/api/jackpot/current', [App\Http\Controllers\JackpotController::class, 'getCurrentGame']);
+Route::post('/api/jackpot/bet', [App\Http\Controllers\JackpotController::class, 'placeBet']);
+Route::post('/api/jackpot/claim/{id}', [App\Http\Controllers\JackpotController::class, 'claimWin']);
+
+
+// Google привязка
+Route::get('/auth/google/bind', [App\Http\Controllers\Auth\LoginController::class, 'redirectToGoogleBind'])->middleware('auth');
+Route::get('/auth/google/bind/callback', [App\Http\Controllers\Auth\LoginController::class, 'handleGoogleBindCallback'])->middleware('auth');
 
 // Переводы
 Route::get('/api/transfers/history', [App\Http\Controllers\TransferController::class, 'getHistory']);
